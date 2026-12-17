@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-17-calc2";
+var PULSE_VERSION="2026-12-17-calc3";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -120,6 +120,7 @@ h1 .fx{color:#ff3b30}
 #lossOut{font-size:15px;font-weight:600;margin-top:20px;line-height:1.65;color:#4b5565;
  border-top:1px solid #eef0f4;padding-top:16px}
 #lossOut .pct{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}
+#lossOut .diff{font-size:19px;font-weight:750;font-variant-numeric:tabular-nums}
 .good{color:#15803d}.bad{color:#dc2626}
 
 .headright{display:flex;align-items:center;gap:10px}
@@ -660,8 +661,12 @@ function renderLoss(){
   if(sc===pc){
     var diff=(paid/spend-1)*100;
     var dcls=diff<=0.6?'good':'bad';
+    var dAmt=paid-spend;
+    var dSign=dAmt>0?'+':(dAmt<0?'−':'');
+    var dAmtCls=dAmt>0?'bad':(dAmt<0?'good':'');
     out.innerHTML='两种货币相同，无汇率转换，金额差 <span class="pct '+dcls+'">'+diff.toFixed(2)+'%</span>'
-      +(Math.abs(diff)<0.005?'，汇损 0':(diff>0?'（多扣）':'（少扣）'));
+      +(Math.abs(diff)<0.005?'，汇损 0':(diff>0?'（多扣）':'（少扣）'))
+      +'<br>差额 <span class="diff '+dAmtCls+'">'+dSign+fmt(Math.abs(dAmt))+' '+pc+'</span>';
     return;
   }
   var should=convert(spend,sc,pc);
@@ -669,7 +674,17 @@ function renderLoss(){
   var loss=(paid/should-1)*100;
   var cls=loss<=0.6?'good':'bad';
   var verdict=loss<0?'比中间价还便宜':(loss<=0.6?'好卡（≤0.6%）':(loss<=1.5?'一般':'汇损偏高'));
+  var diffAmt=paid-should;
+  var diffCls=diffAmt>0?'bad':(diffAmt<0?'good':'');
+  var sign=diffAmt>0?'+':(diffAmt<0?'−':'');
+  var diffSc=convert(Math.abs(diffAmt),pc,sc);
+  var diffLine=Math.abs(diffAmt)<0.005
+    ? '差额 <span class="diff">0.00 '+pc+'</span>（正好中间价）'
+    : '差额 <span class="diff '+diffCls+'">'+sign+fmt(Math.abs(diffAmt))+' '+pc+'</span>（'
+      +(diffAmt>0?'多扣':'少扣')
+      +(isFinite(diffSc)?'，约 '+sign+fmt(diffSc)+' '+sc:'')+'）';
   out.innerHTML='按中间价应扣 '+fmt(should)+' '+pc+'，实际扣 '+fmt(paid)+' '+pc
+    +'<br>'+diffLine
     +'<br>汇损 <span class="pct '+cls+'">'+loss.toFixed(2)+'%</span> '+verdict;
 }
 
