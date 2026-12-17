@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-17-calc4";
+var PULSE_VERSION="2026-12-17-calc5";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -660,11 +660,11 @@ function renderLoss(){
   }
   if(sc===pc){
     var diff=(paid/spend-1)*100;
-    var dcls=diff>0?'bad':(diff<0?'good':''); // user view: 多扣 negative red, 少扣 positive green
+    var dcls=diff>0?'good':(diff<0?'bad':''); // mathematical sign: positive green, negative red
     var dAmt=paid-spend;
-    var dSign=dAmt>0?'−':(dAmt<0?'+':''); // 多扣 shown negative, 少扣 positive
-    var dAmtCls=dAmt>0?'bad':(dAmt<0?'good':'');
-    out.innerHTML='两种货币相同，无汇率转换，金额差 <span class="pct '+dcls+'">'+(diff>0?'−':(diff<0?'+':''))+Math.abs(diff).toFixed(2)+'%</span>'
+    var dSign=dAmt>0?'+':(dAmt<0?'−':''); // 差额=实际−中间: 多扣 positive, 少扣 negative
+    var dAmtCls=dAmt>0?'good':(dAmt<0?'bad':'');
+    out.innerHTML='两种货币相同，无汇率转换，金额差 <span class="pct '+dcls+'">'+(diff>0?'+':(diff<0?'−':''))+Math.abs(diff).toFixed(2)+'%</span>'
       +(Math.abs(diff)<0.005?'，汇损 0':(diff>0?'（多扣）':'（少扣）'))
       +'<br>差额 <span class="diff '+dAmtCls+'">'+dSign+fmt(Math.abs(dAmt))+' '+pc+'</span>';
     return;
@@ -672,11 +672,11 @@ function renderLoss(){
   var should=convert(spend,sc,pc);
   if(!isFinite(should)||should<=0){out.textContent='所选货币暂无汇率数据。';return;}
   var loss=(paid/should-1)*100;
-  var cls=loss>0?'bad':(loss<0?'good':''); // 汇损 negative red, gain positive green
+  var cls=loss>0?'good':(loss<0?'bad':''); // mathematical sign: positive green, negative red
   var verdict=loss<0?'比中间价还便宜':(loss<=0.6?'好卡（≤0.6%）':(loss<=1.5?'一般':'汇损偏高'));
   var diffAmt=paid-should;
-  var diffCls=diffAmt>0?'bad':(diffAmt<0?'good':'');
-  var sign=diffAmt>0?'−':(diffAmt<0?'+':''); // 多扣 negative, 少扣 positive
+  var diffCls=diffAmt>0?'good':(diffAmt<0?'bad':'');
+  var sign=diffAmt>0?'+':(diffAmt<0?'−':''); // 差额=实际−中间: 多扣 positive, 少扣 negative
   var diffSc=convert(Math.abs(diffAmt),pc,sc);
   var diffLine=Math.abs(diffAmt)<0.005
     ? '差额 <span class="diff">0.00 '+pc+'</span>（正好中间价）'
@@ -685,7 +685,7 @@ function renderLoss(){
       +(isFinite(diffSc)?'，约 '+sign+fmt(diffSc)+' '+sc:'')+'）';
   out.innerHTML='按中间价应扣 '+fmt(should)+' '+pc+'，实际扣 '+fmt(paid)+' '+pc
     +'<br>'+diffLine
-    +'<br>汇损 <span class="pct '+cls+'">'+(loss>0?'−':(loss<0?'+':''))+Math.abs(loss).toFixed(2)+'%</span> '+verdict;
+    +'<br>汇损 <span class="pct '+cls+'">'+(loss>0?'+':(loss<0?'−':''))+Math.abs(loss).toFixed(2)+'%</span> '+verdict;
 }
 
 // cache first paint (offline shell)
