@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-17-hover1";
+var PULSE_VERSION="2026-12-17-calc2";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -652,10 +652,17 @@ function renderMeta(){
 }
 function renderLoss(){
   var out=$('lossOut'); if(!rates)return;
-  var spend=parseFloat($('spendAmt').value), paid=parseFloat($('paidAmt').value);
+  var spend=parseFloat($('spendAmt').value.replace(/,/g,'')), paid=parseFloat($('paidAmt').value.replace(/,/g,''));
   var sc=$('spendCur').value, pc=$('paidCur').value;
   if(!isFinite(spend)||!isFinite(paid)||spend<=0||paid<=0){
     out.textContent='填入实际扣款，算这张卡的汇损。'; return;
+  }
+  if(sc===pc){
+    var diff=(paid/spend-1)*100;
+    var dcls=diff<=0.6?'good':'bad';
+    out.innerHTML='两种货币相同，无汇率转换，金额差 <span class="pct '+dcls+'">'+diff.toFixed(2)+'%</span>'
+      +(Math.abs(diff)<0.005?'，汇损 0':(diff>0?'（多扣）':'（少扣）'));
+    return;
   }
   var should=convert(spend,sc,pc);
   if(!isFinite(should)||should<=0){out.textContent='所选货币暂无汇率数据。';return;}
@@ -673,11 +680,25 @@ try{
 }catch(e){}
 buildRows(); buildPicker(); render(); refresh();
 ['spendAmt','paidAmt'].forEach(function(id){$(id).addEventListener('input',renderLoss);});
+// Calculator currency swap: if a dropdown is changed to the currency the
+// other dropdown currently has, the other automatically swaps to this
+// dropdown's previous currency (e.g. EUR/USD, change top to USD -> bottom
+// becomes EUR). Amounts stay exactly as entered.
+var calcPrev={spendCur:$('spendCur').value,paidCur:$('paidCur').value};
+function onCalcCurChange(id){
+  var otherId=(id==='spendCur'?'paidCur':'spendCur');
+  var selEl=$(id), otherEl=$(otherId);
+  var oldCur=calcPrev[id]||selEl.value, newCur=selEl.value;
+  if(newCur===otherEl.value && oldCur!==newCur){
+    otherEl.value=oldCur;
+    calcPrev[otherId]=oldCur;
+  }
+  calcPrev[id]=newCur;
+  renderLoss();
+  ensureRates([$('spendCur').value,$('paidCur').value]).then(renderLoss);
+}
 ['spendCur','paidCur'].forEach(function(id){
-  $(id).addEventListener('change',function(){
-    renderLoss();
-    ensureRates([$('spendCur').value,$('paidCur').value]).then(renderLoss);
-  });
+  $(id).addEventListener('change',function(){onCalcCurChange(id);});
 });
 $('refresh').addEventListener('click',refresh);
 function buildSettings(){
