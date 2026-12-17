@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>PULSE FX</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PULSE FX">
+<meta name="theme-color" content="#f3f5f9">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#111827;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;
+ background:linear-gradient(180deg,#f3f5f9 0%,#e9edf3 100%);min-height:100vh;
+ /* v6: system handles status bar (opt-out edge-to-edge); modest breathing room only */
+ padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+/* ---- header (benchmark: dark icon + title + grey subtitle) ---- */
+header{display:flex;align-items:center;gap:12px;margin:0 4px 12px}
+.appicon{width:46px;height:46px;flex:none;border-radius:14px;background:#101828;
+ display:flex;align-items:center;justify-content:center;position:relative;
+ box-shadow:0 8px 20px rgba(16,24,40,.25)}
+.appicon .fx{color:#fff;font-size:16px;font-weight:850;letter-spacing:.5px}
+.appicon .fx i{color:#ff3b30;font-style:normal}
+.appicon .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;
+ background:#ff3b30;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.5)}70%{box-shadow:0 0 0 8px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+h1{font-size:23px;font-weight:700;letter-spacing:.5px;line-height:1.1;margin:0}
+h1 .fx{color:#ff3b30}
+.subtitle{font-size:12px;color:#8a93a3;margin-top:2px}
+/* ---- one big white card ---- */
+.card{background:#fff;border-radius:26px;padding:18px 16px 10px;
+ box-shadow:0 10px 34px rgba(16,24,40,.07);margin-bottom:14px}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}
+.eyebrow{font-size:12px;font-weight:700;color:#0a6cff;letter-spacing:1px}
+.cardtitle{font-size:25px;font-weight:600;letter-spacing:.5px;margin-top:3px;line-height:1.15}
+.hint{font-size:11px;color:#a6adba;text-align:right;line-height:1.5;padding-bottom:3px}
+/* ---- currency rows inside the card, hairline dividers ---- */
+.row{display:flex;align-items:center;gap:11px;padding:10px 8px;margin:0 -8px;
+ border-bottom:1px solid #eef0f4;border-radius:14px;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:active{background:#f6f8fc}
+.row.base{background:#edf3ff;border-bottom-color:transparent}
+.flag{width:43px;height:33px;flex:none;border-radius:8px;background:#f3f5f9;
+ display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1;
+ overflow:hidden;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
+.cur{width:76px;flex:none;min-width:0}
+.code{font-size:19px;font-weight:750;letter-spacing:.4px;line-height:1.15}
+.name{font-size:11.5px;color:#8a93a3;margin-top:1px;white-space:nowrap}
+.badge{display:none;background:#0a6cff;color:#fff;font-size:10.5px;font-weight:700;
+ border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:3px;letter-spacing:1px}
+.row.base .badge{display:inline-block}
+.amt{flex:1;text-align:right;min-width:0}
+.amt input{width:100%;border:0;outline:0;background:transparent;text-align:right;
+ font-size:31px;font-weight:400;line-height:1.1;color:#111827;padding:0;letter-spacing:-.8px;
+ font-variant-numeric:tabular-nums;font-family:inherit}
+.row.base .amt input{color:#0a6cff;font-weight:550}
+.rate{font-size:10.5px;color:#b0b7c3;margin-top:1px;font-variant-numeric:tabular-nums}
+/* ---- card footer: status dot + source/time + circular refresh ---- */
+.cardfoot{display:flex;align-items:center;gap:8px;padding:10px 2px 2px;
+ border-top:1px solid #eef0f4;margin-top:2px}
+.sdot{width:9px;height:9px;border-radius:50%;background:#22c55e;flex:none}
+.sdot.stale{background:#ff3b30}
+#meta{flex:1;font-size:11px;color:#8a93a3;line-height:1.4;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+#meta b{color:#4b5565;font-weight:650}
+#meta .stale{color:#dc2626;font-weight:800}
+#err{color:#dc2626;font-weight:700}
+#refresh{width:38px;height:38px;flex:none;border:0;border-radius:50%;background:#f0f2f6;
+ color:#374151;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center}
+#refresh:active{background:#e2e8f2}
+#refresh.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- calculator card ---- */
+.calc label{display:block;font-size:12px;font-weight:700;color:#8a93a3;letter-spacing:1.5px;margin:14px 0 7px}
+.calc label:first-of-type{margin-top:10px}
+.calc .line{display:flex;gap:9px}
+.calc input,.calc select{font-weight:600;color:#111827;background:#f6f8fb;
+ border:1px solid #e7ebf1;border-radius:14px;font-family:inherit;outline:0}
+/* v13: amount input gets the width; currency dropdown is flag+code only */
+.calc input{flex:1.6;min-width:0;font-size:20px;padding:12px 14px;
+ text-align:right;font-variant-numeric:tabular-nums}
+.calc select{flex:0 0 112px;min-width:0;font-size:16px;padding:12px 8px}
+#lossOut{font-size:15px;font-weight:600;margin-top:20px;line-height:1.65;color:#4b5565;
+ border-top:1px solid #eef0f4;padding-top:16px}
+#lossOut .pct{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}
+.good{color:#15803d}.bad{color:#dc2626}
+
+.headright{display:flex;align-items:center;gap:10px}
+#addBtn{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:#f0f2f6;
+ color:#0a6cff;font-size:26px;font-weight:300;line-height:1;display:flex;align-items:center;justify-content:center}
+#addBtn:active{background:#e2e8f2}
+.arrows{flex:none;display:flex;flex-direction:column;gap:2px;margin-left:2px}
+.arrows button{border:0;background:transparent;color:#c3cad4;font-size:13px;line-height:1;
+ padding:3px 4px;border-radius:6px}
+.arrows button:active{background:#eef2f8;color:#0a6cff}
+.arrows button.off{opacity:.25}
+/* picker sheet */
+#overlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:50}
+#overlay.open{display:block}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:#fff;
+ border-radius:26px 26px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column}
+.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sheettitle{font-size:20px;font-weight:700}
+#doneBtn{border:0;background:#0a6cff;color:#fff;font-size:15px;font-weight:700;
+ border-radius:999px;padding:8px 20px}
+.sheethint{font-size:12px;color:#8a93a3;margin-bottom:8px}
+#pickList{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pick{display:flex;align-items:center;gap:11px;padding:9px 6px;border-bottom:1px solid #eef0f4;cursor:pointer}
+.pick:last-child{border-bottom:0}
+.pick .cur{width:auto;flex:1}
+.check{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid #d5dbe4;
+ display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800}
+.pick.sel .check{background:#0a6cff;border-color:#0a6cff}
+#gearBtn{margin-left:auto;width:40px;height:40px;flex:none;border:0;border-radius:50%;background:#fff;
+ color:#4b5565;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 4px 14px rgba(16,24,40,.08)}
+#gearBtn:active{background:#eef2f8}
+#setOverlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:60}
+#setOverlay.open{display:block}
+#setSheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:#fff;
+ border-radius:26px 26px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column}
+#setList{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.srcopt{display:flex;align-items:center;gap:11px;padding:12px 6px;border-bottom:1px solid #eef0f4;cursor:pointer}
+.srcopt:last-child{border-bottom:0}
+.srcopt .cur{width:auto;flex:1}
+.srcopt .name{white-space:normal;line-height:1.45}
+.srcopt.sel .check{background:#0a6cff;border-color:#0a6cff}
+.note{font-size:12px;color:#a6adba;margin:2px 6px 0;line-height:1.75}
+
+/* ---- history chart card ---- */
+#histTarget{font-size:13px;font-weight:600;color:#111827;background:#f2f4f8;border:0;border-radius:12px;padding:9px 8px;font-family:inherit;outline:0;max-width:54%;flex:none;letter-spacing:-.2px}
+.histbig{display:flex;align-items:baseline;gap:12px;margin:16px 2px 2px}
+#histRate{font-size:44px;font-weight:650;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+#histPct{font-size:17px;font-weight:750;font-variant-numeric:tabular-nums}
+#histPct.up{color:#15803d}#histPct.down{color:#dc2626}
+.histsub{font-size:13px;color:#8a93a3;margin:4px 2px 10px}
+#histChart{width:100%;height:190px;display:block}
+.histdates{display:flex;justify-content:space-between;font-size:12px;color:#8a93a3;margin:6px 2px 12px}
+.seg{display:inline-flex;background:#eef1f6;border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font-size:14px;font-weight:600;color:#6b7280;padding:7px 14px;border-radius:9px;font-family:inherit}
+.seg button.on{background:#fff;color:#111827;box-shadow:0 2px 8px rgba(16,24,40,.12)}
+.histfoot{font-size:12px;color:#a6adba;line-height:1.6;margin:12px 2px 6px}
+#histMsg{font-size:13px;color:#8a93a3;padding:26px 2px;text-align:center}
+</style></head><body>
+<header>
+  <div class="appicon"><span class="dot"></span><span class="fx">F<i>X</i></span></div>
+  <div><h1>PULSE <span class="fx">FX</span></h1><div class="subtitle">实时汇率 · 自选货币一屏</div></div>
+  <button id="gearBtn" aria-label="设置">⚙</button>
+</header>
+
+<section class="card">
+  <div class="cardhead">
+    <div><div class="eyebrow">实时换算</div><div class="cardtitle">你的货币</div></div>
+    <div class="headright"><div class="hint">点行变 100<br>双击改金额</div><button id="addBtn" aria-label="选择货币">+</button></div>
+  </div>
+  <div id="rows"></div>
+  <div class="cardfoot">
+    <span class="sdot" id="sdot"></span>
+    <div id="meta">正在获取汇率…</div>
+    <button id="refresh" aria-label="刷新">↻</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="cardhead">
+    <div><div class="eyebrow">历史走势</div><div class="cardtitle" id="histPair">EUR / HUF</div></div>
+    <select id="histTarget" aria-label="走势目标货币"></select>
+  </div>
+  <div class="histbig"><div id="histRate">—</div><div id="histPct"></div></div>
+  <div class="histsub" id="histSub"></div>
+  <div id="histBody"><div id="histMsg">正在加载走势…</div></div>
+  <div class="histdates"><span id="histStart"></span><span id="histEnd"></span></div>
+  <div class="seg" id="histSeg">
+    <button data-days="7">7 天</button><button data-days="30" class="on">30 天</button><button data-days="90">90 天</button><button data-days="365">365 天</button>
+  </div>
+  <div class="histfoot" id="histFoot">历史数据来自欧洲央行参考汇率，今日数值使用实时行情。</div>
+</section>
+
+<section class="card calc">
+  <div class="cardhead">
+    <div><div class="eyebrow">CARD FX</div><div class="cardtitle">消费汇损</div></div>
+    <div class="hint">≤0.6%<br>算好卡</div>
+  </div>
+  <label>消费金额</label>
+  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="如 10000"><select id="spendCur"></select></div>
+  <label>卡实际扣款</label>
+  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="如 27.50"><select id="paidCur"></select></div>
+  <div id="lossOut">填入实际扣款，算这张卡的汇损。</div>
+</section>
+<div id="overlay"><div id="sheet">
+  <div class="sheethead"><div class="sheettitle">选择货币</div><button id="doneBtn">完成</button></div>
+  <div class="sheethint">点一下添加 / 移除，至少保留 2 种；顺序在主界面用 ↑↓ 调整</div>
+  <div id="pickList"></div>
+</div></div>
+<div id="setOverlay"><div id="setSheet">
+  <div class="sheethead"><div class="sheettitle">设置</div><button id="setDoneBtn" style="border:0;background:#0a6cff;color:#fff;font-size:15px;font-weight:700;border-radius:999px;padding:8px 20px">完成</button></div>
+  <div class="sheethint">数据源（选择会自动保存，切换立即刷新；所选源失败会自动切换并如实标注）</div>
+  <div id="setList"></div>
+</div></div>
+<div class="note">点任意一行：那行自动变 100 并作为基准，其余联动，不弹输入法；双击任意一行才弹出输入法改金额。点右上角 + 选择/移除货币，行右侧 ↑↓ 调整顺序，选择会自动保存。每 10 秒自动刷新。点右上角 ⚙ 可在设置里选择数据源：自动（推荐，Coinbase 近实时）、Coinbase、FloatRates（约 30 分钟）、ExchangeRate-API / Frankfurter（欧洲央行）/ Currency-API（均为每日更新）。页面会如实标注实际来源和数据时间；数据超过 30 分钟未更新，状态点和时间会变红提醒。</div>
+
+<script>
+var ALL=[
+ {c:'HUF',n:'匈牙利福林',s:'Ft',f:'🇭🇺'},{c:'EUR',n:'欧元',s:'€',f:'🇪🇺'},{c:'USD',n:'美元',s:'$',f:'🇺🇸'},
+ {c:'GBP',n:'英镑',s:'£',f:'🇬🇧'},{c:'CNY',n:'人民币',s:'¥',f:'🇨🇳'},
+ {c:'SGD',n:'新加坡元',s:'S$',f:'🇸🇬'},{c:'PHP',n:'菲律宾比索',s:'₱',f:'🇵🇭'},
+ {c:'JPY',n:'日元',s:'¥',f:'🇯🇵'},{c:'HKD',n:'港币',s:'HK$',f:'🇭🇰'},{c:'TWD',n:'台币',s:'NT$',f:'🇹🇼'},
+ {c:'AUD',n:'澳元',s:'A$',f:'🇦🇺'},{c:'CAD',n:'加元',s:'C$',f:'🇨🇦'},{c:'CHF',n:'瑞郎',s:'CHF',f:'🇨🇭'},
+ {c:'NZD',n:'纽元',s:'NZ$',f:'🇳🇿'},{c:'KRW',n:'韩元',s:'₩',f:'🇰🇷'},{c:'THB',n:'泰铢',s:'฿',f:'🇹🇭'},
+ {c:'VND',n:'越南盾',s:'₫',f:'🇻🇳'},{c:'MYR',n:'马来西亚林吉特',s:'RM',f:'🇲🇾'},{c:'IDR',n:'印尼盾',s:'Rp',f:'🇮🇩'},
+ {c:'INR',n:'印度卢比',s:'₹',f:'🇮🇳'},{c:'AED',n:'阿联酋迪拉姆',s:'د.إ',f:'🇦🇪'},{c:'TRY',n:'土耳其里拉',s:'₺',f:'🇹🇷'},
+ {c:'PLN',n:'波兰兹罗提',s:'zł',f:'🇵🇱'},{c:'CZK',n:'捷克克朗',s:'Kč',f:'🇨🇿'},{c:'RON',n:'罗马尼亚列伊',s:'lei',f:'🇷🇴'},
+ {c:'BGN',n:'保加利亚列弗',s:'лв',f:'🇧🇬'},{c:'RSD',n:'塞尔维亚第纳尔',s:'дин',f:'🇷🇸'},{c:'UAH',n:'乌克兰格里夫纳',s:'₴',f:'🇺🇦'},
+ {c:'RUB',n:'卢布',s:'₽',f:'🇷🇺'},{c:'BRL',n:'巴西雷亚尔',s:'R$',f:'🇧🇷'},{c:'MXN',n:'墨西哥比索',s:'MX$',f:'🇲🇽'},
+ {c:'ZAR',n:'南非兰特',s:'R',f:'🇿🇦'},{c:'SEK',n:'瑞典克朗',s:'kr',f:'🇸🇪'},{c:'NOK',n:'挪威克朗',s:'kr',f:'🇳🇴'},
+ {c:'DKK',n:'丹麦克朗',s:'kr',f:'🇩🇰'},{c:'ILS',n:'以色列谢克尔',s:'₪',f:'🇮🇱'},{c:'SAR',n:'沙特里亚尔',s:'﷼',f:'🇸🇦'},
+ {c:'QAR',n:'卡塔尔里亚尔',s:'﷼',f:'🇶🇦'},{c:'KWD',n:'科威特第纳尔',s:'د.ك',f:'🇰🇼'}];
+var BYCODE={}; ALL.forEach(function(x){BYCODE[x.c]=x;});
+var DEFAULT_SEL=['HUF','EUR','USD','GBP','CNY','SGD','PHP'];
+var sel=DEFAULT_SEL.slice();
+try{
+  var saved=JSON.parse(localStorage.getItem('fxsel')||'null');
+  if(saved&&saved.length>=2){
+    var clean=saved.filter(function(c,i){return BYCODE[c]&&saved.indexOf(c)===i;});
+    if(clean.length>=2)sel=clean;
+  }
+}catch(e){}
+function CURS(){return sel.map(function(c){return BYCODE[c];});}
+function saveSel(){try{localStorage.setItem('fxsel',JSON.stringify(sel));}catch(e){}}
+var rates=null;           // per 1 USD (selected currencies)
+var extra={USD:1};        // per 1 USD, on-demand rates for non-selected currencies (history/calculator)
+var base=(sel.indexOf('EUR')>=0?'EUR':sel[0]), baseAmt=100;
+var dataTime=0, sourceLabel='', fetching=false, lastErr='', notice='';
+var SOURCES=[
+ {id:'auto',n:'自动（推荐）',d:'Coinbase 近实时 → FloatRates → 每日源，失败自动切换'},
+ {id:'coinbase',n:'Coinbase',d:'近实时，无数据时间戳，显示获取时间'},
+ {id:'floatrates',n:'FloatRates',d:'实测约 30 分钟延迟，单请求全币种'},
+ {id:'erapi',n:'ExchangeRate-API',d:'每日更新'},
+ {id:'frankfurter',n:'Frankfurter（欧洲央行 ECB）',d:'每日更新，部分币种需备用补齐'},
+ {id:'currencyapi',n:'Currency-API（开源）',d:'每日更新，币种最全'}];
+var srcChoice='auto';
+try{var sc=localStorage.getItem('fxsource');
+  if(sc&&SOURCES.some(function(x){return x.id===sc;}))srcChoice=sc;}catch(e){}
+var $=function(id){return document.getElementById(id)};
+
+// ---- web fetch (CORS-friendly sources only) ----
+function getText(url){
+  return fetch(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();});
+}
+function getJSON(url){return getText(url).then(function(t){return JSON.parse(t);});}
+
+// ---- sources, fastest first ----
+function supplement(out){
+  var missing=sel.filter(function(c){return !(out.rates[c]>0);});
+  if(!missing.length)return Promise.resolve(out);
+  // fill missing (e.g. BGN in ECB) from Coinbase, then ExchangeRate-API
+  var fill=function(srcRates){
+    var filled=false;
+    missing.forEach(function(c){var v=parseFloat(srcRates[c]);if(v>0){out.rates[c]=v;filled=true;}});
+    if(filled&&out.source.indexOf('补齐')<0)out.source+='＋备用补齐';
+    missing=sel.filter(function(c){return !(out.rates[c]>0);});
+  };
+  return getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD')
+    .then(function(d){if(d&&d.data&&d.data.rates)fill(d.data.rates);})
+    .catch(function(){})
+    .then(function(){
+      if(!missing.length)return out;
+      return getJSON('https://open.er-api.com/v6/latest/USD')
+        .then(function(d){if(d&&d.rates)fill(d.rates);})
+        .catch(function(){}).then(function(){return out;});
+    });
+}
+function fromCoinbase(){
+  return getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD').then(function(d){
+    var src=d&&d.data&&d.data.rates; if(!src)throw new Error('coinbase shape');
+    var r={}; sel.forEach(function(c){var v=parseFloat(src[c]);if(v>0)r[c]=v;});
+    if(!(r[base]>0))throw new Error('coinbase missing base');
+    return supplement({rates:r,time:Date.now(),source:'Coinbase（无数据时间戳，下为获取时间）'});
+  });
+}
+function fromErApi(){
+  return getJSON('https://open.er-api.com/v6/latest/USD').then(function(d){
+    if(!d||!d.rates)throw new Error('erapi shape');
+    var r={}; sel.forEach(function(c){if(d.rates[c]>0)r[c]=d.rates[c];});
+    if(!(r[base]>0))throw new Error('erapi missing base');
+    return {rates:r,time:(d.time_last_update_unix||0)*1000,source:'ExchangeRate-API（每日更新）'};
+  });
+}
+function fromFrankfurter(){
+  return getJSON('https://api.frankfurter.dev/v1/latest?base=USD').then(function(d){
+    if(!d||!d.rates)throw new Error('frankfurter shape');
+    var r={USD:1}; sel.forEach(function(c){if(d.rates[c]>0)r[c]=d.rates[c];});
+    if(!(r[base]>0))throw new Error('frankfurter missing base');
+    var t=d.date?Date.parse(d.date+'T00:00:00Z'):Date.now();
+    return supplement({rates:r,time:t,source:'Frankfurter 欧洲央行（每日更新）'});
+  });
+}
+function fromCurrencyApi(){
+  return getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json').then(function(d){
+    var src=d&&d.usd; if(!src)throw new Error('currencyapi shape');
+    var r={}; sel.forEach(function(c){var v=parseFloat(src[c.toLowerCase()]);if(v>0)r[c]=v;});
+    if(!(r[base]>0))throw new Error('currencyapi missing base');
+    var t=d.date?Date.parse(d.date+'T00:00:00Z'):Date.now();
+    return supplement({rates:r,time:t,source:'Currency-API（每日更新）'});
+  });
+}
+function fromFloatRates(){
+  return getJSON('https://www.floatrates.com/daily/usd.json').then(function(d){
+    if(!d)throw new Error('floatrates shape');
+    var r={USD:1}, t=0;
+    sel.forEach(function(c){
+      var e=d[c.toLowerCase()];
+      if(e&&parseFloat(e.rate)>0){r[c]=parseFloat(e.rate);
+        var et=Date.parse(e.date); if(et>t)t=et;}
+    });
+    if(!(r[base]>0))throw new Error('floatrates missing base');
+    return supplement({rates:r,time:t||Date.now(),source:'FloatRates'});
+  });
+}
+function fetchBySource(id){
+  if(id==='floatrates')return fromFloatRates();
+  if(id==='coinbase')return fromCoinbase();
+  if(id==='erapi')return fromErApi();
+  if(id==='frankfurter')return fromFrankfurter();
+  if(id==='currencyapi')return fromCurrencyApi();
+  return fromCoinbase().catch(function(){return fromFloatRates();}).catch(function(){return fromErApi();});
+}
+function refresh(){
+  if(fetching)return; fetching=true;
+  $('refresh').className='spin';
+  notice='';
+  var job=(srcChoice==='auto')?fetchBySource('auto')
+    :fetchBySource(srcChoice).catch(function(){
+       notice='所选数据源失败，已自动切换';
+       return fetchBySource('auto');
+     });
+  job
+  .then(function(out){
+    rates=out.rates; dataTime=out.time; sourceLabel=out.source; lastErr='';
+    try{localStorage.setItem('fxcache',JSON.stringify(out));}catch(e){}
+    render();
+  }).catch(function(e){
+    lastErr='刷新失败（没网？），显示的是上次数据';
+    renderMeta();
+  }).then(function(){fetching=false;$('refresh').className='';});
+}
+
+// ---- UI ----
+function fmt(v){
+  if(!isFinite(v))return '—';
+  var a=Math.abs(v); var dp=a>=10?2:(a>=0.01?4:6);
+  var s=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:dp});
+  return s;
+}
+function rateOf(c){if(c==='USD')return 1;if(rates&&rates[c]>0)return rates[c];if(extra[c]>0)return extra[c];return NaN;}
+function convert(amt,from,to){var rf=rateOf(from),rt=rateOf(to);if(!(rf>0)||!(rt>0))return NaN;return amt/rf*rt;}
+// Fetch rates for currencies not in main list (history target / calculator), on demand.
+function ensureRates(codes){
+  var missing=codes.filter(function(c){return c&&c!=='USD'&&!(rateOf(c)>0);});
+  if(!missing.length)return Promise.resolve();
+  return Promise.resolve().then(function(){
+    var still=missing.filter(function(c){return !(rateOf(c)>0);});
+    if(!still.length)return;
+    return getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD')
+      .then(function(d){var src=d&&d.data&&d.data.rates;if(src)still.forEach(function(c){var v=parseFloat(src[c]);if(v>0)extra[c]=v;});})
+      .catch(function(){})
+      .then(function(){
+        var still2=missing.filter(function(c){return !(rateOf(c)>0);});
+        if(!still2.length)return;
+        return getJSON('https://open.er-api.com/v6/latest/USD')
+          .then(function(d){if(d&&d.rates)still2.forEach(function(c){if(d.rates[c]>0)extra[c]=d.rates[c];});})
+          .catch(function(){});
+      });
+  });
+}
+var lastTapCur=null,lastTapTime=0;
+function stopEditing(){
+  var a=document.activeElement;
+  if(a&&a.id&&a.id.indexOf('amt-')===0){a.readOnly=true;a.blur();}
+}
+function buildRows(){
+  var list=CURS(), html='';
+  list.forEach(function(x,i){
+    html+='<div class="row" id="row-'+x.c+'" data-cur="'+x.c+'">'
+      +'<div class="flag">'+x.f+'</div>'
+      +'<div class="cur"><span class="code">'+x.c+'</span><span class="badge">基准</span>'
+      +'<div class="name">'+x.n+'</div></div>'
+      +'<div class="amt"><input id="amt-'+x.c+'" inputmode="decimal" autocomplete="off" readonly>'
+      +'<div class="rate" id="rate-'+x.c+'"></div></div>'
+      +'<div class="arrows"><button data-move="-1" data-cur="'+x.c+'" class="'+(i===0?'off':'')+'" aria-label="上移">↑</button>'
+      +'<button data-move="1" data-cur="'+x.c+'" class="'+(i===list.length-1?'off':'')+'" aria-label="下移">↓</button></div></div>';
+  });
+  $('rows').innerHTML=html;
+  list.forEach(function(x){
+    var row=$('row-'+x.c), inp=$('amt-'+x.c);
+    // Single tap: set base=100 instantly, NO keyboard.
+    // Double tap (2nd tap within 350ms on same row): unlock input + keyboard.
+    function handleTap(){
+      if(document.activeElement===inp&&!inp.readOnly)return; // already editing: allow cursor placement
+      var now=Date.now();
+      var isDouble=(lastTapCur===x.c&&now-lastTapTime<350);
+      lastTapCur=x.c; lastTapTime=now;
+      if(isDouble){
+        lastTapCur=null; lastTapTime=0;
+        base=x.c; if(!isFinite(baseAmt))baseAmt=100;
+        render();
+        inp.readOnly=false; inp.focus(); inp.select();
+        return;
+      }
+      // single tap
+      stopEditing();
+      base=x.c; baseAmt=100; render();
+    }
+    row.addEventListener('click',handleTap);
+    inp.addEventListener('click',function(e){e.stopPropagation();handleTap();});
+    inp.addEventListener('focus',function(){if(inp.readOnly)inp.blur();});
+    inp.addEventListener('blur',function(){inp.readOnly=true;render();});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')inp.blur();});
+    inp.addEventListener('input',function(){
+      var v=parseFloat(inp.value.replace(/,/g,''));
+      if(isFinite(v)){base=x.c; baseAmt=v; render(true);}
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.arrows button'),function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var i=sel.indexOf(btn.getAttribute('data-cur'));
+      var j=i+parseInt(btn.getAttribute('data-move'),10);
+      if(i<0||j<0||j>=sel.length)return;
+      var t=sel[i]; sel[i]=sel[j]; sel[j]=t;
+      saveSel(); buildRows(); render();
+    });
+  });
+  var prevSpend=$('spendCur').value, prevPaid=$('paidCur').value;
+  var opts=ALL.map(function(x){return '<option value="'+x.c+'">'+x.f+' '+x.c+'</option>';}).join('');
+  $('spendCur').innerHTML=opts; $('paidCur').innerHTML=opts;
+  $('spendCur').value=(BYCODE[prevSpend]?prevSpend:'HUF');
+  $('paidCur').value=(BYCODE[prevPaid]?prevPaid:'EUR');
+}
+function buildPicker(){
+  var html='';
+  ALL.forEach(function(x){
+    var on=sel.indexOf(x.c)>=0;
+    html+='<div class="pick'+(on?' sel':'')+'" data-cur="'+x.c+'">'
+      +'<div class="flag">'+x.f+'</div>'
+      +'<div class="cur"><span class="code">'+x.c+'</span><div class="name">'+x.n+'</div></div>'
+      +'<div class="check">'+(on?'✓':'')+'</div></div>';
+  });
+  $('pickList').innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll('.pick'),function(el){
+    el.addEventListener('click',function(){
+      var c=el.getAttribute('data-cur'), i=sel.indexOf(c);
+      if(i>=0){
+        if(sel.length<=2)return;
+        sel.splice(i,1);
+        if(base===c){base=sel[0];baseAmt=100;}
+      }else{
+        sel.push(c);
+      }
+      saveSel(); buildPicker(); buildRows(); render(); loadHist(); refresh();
+    });
+  });
+}
+function render(keepFocus){
+  if(!rates){renderMeta();return;}
+  CURS().forEach(function(x){
+    var row=$('row-'+x.c), inp=$('amt-'+x.c);
+    if(!row||!inp)return;
+    row.className='row'+(x.c===base?' base':'');
+    var val=convert(baseAmt,base,x.c);
+    if(!(keepFocus&&document.activeElement===inp)){
+      var v=fmt(val);
+      inp.value=v;
+      inp.style.fontSize=(v.length>12?'20px':(v.length>9?'25px':(v.length>7?'28px':'31px')));
+    }
+    $('rate-'+x.c).textContent=isFinite(val)
+      ?('1 '+base+' = '+fmt(convert(1,base,x.c))+' '+x.c):'暂无数据';
+  });
+  renderMeta(); renderLoss();
+  if(window.__histBase!==undefined&&window.__histBase!==base)loadHist();
+}
+function agoText(ms){
+  var s=Math.max(0,Math.round(ms/1000));
+  if(s<60)return s+'秒前';
+  var m=Math.floor(s/60); if(m<60)return m+'分钟前';
+  var h=Math.floor(m/60); if(h<48)return h+'小时'+(m%60)+'分钟前';
+  return Math.floor(h/24)+'天前';
+}
+function renderMeta(){
+  var el=$('meta'), dot=$('sdot');
+  if(!rates){
+    dot.className='sdot stale';
+    el.innerHTML=lastErr?'<span id="err">'+lastErr+'</span>':'正在获取汇率…';return;
+  }
+  var age=Date.now()-dataTime, stale=age>30*60*1000;
+  dot.className='sdot'+(stale?' stale':'');
+  var t=new Date(dataTime);
+  var hh=('0'+t.getHours()).slice(-2), mm=('0'+t.getMinutes()).slice(-2), ss=('0'+t.getSeconds()).slice(-2);
+  el.innerHTML='<b>'+sourceLabel+'</b> · '+hh+':'+mm+':'+ss+' '
+    +'（<span class="'+(stale?'stale':'')+'">'+agoText(age)+(stale?'·已过期！':'')+'</span>）'
+    +(notice?'<br><span id="err">'+notice+'</span>':'')
+    +(lastErr?'<br><span id="err">'+lastErr+'</span>':'');
+}
+function renderLoss(){
+  var out=$('lossOut'); if(!rates)return;
+  var spend=parseFloat($('spendAmt').value), paid=parseFloat($('paidAmt').value);
+  var sc=$('spendCur').value, pc=$('paidCur').value;
+  if(!isFinite(spend)||!isFinite(paid)||spend<=0||paid<=0){
+    out.textContent='填入实际扣款，算这张卡的汇损。'; return;
+  }
+  var should=convert(spend,sc,pc);
+  if(!isFinite(should)||should<=0){out.textContent='所选货币暂无汇率数据。';return;}
+  var loss=(paid/should-1)*100;
+  var cls=loss<=0.6?'good':'bad';
+  var verdict=loss<0?'比中间价还便宜':(loss<=0.6?'好卡（≤0.6%）':(loss<=1.5?'一般':'汇损偏高'));
+  out.innerHTML='按中间价应扣 '+fmt(should)+' '+pc+'，实际扣 '+fmt(paid)+' '+pc
+    +'<br>汇损 <span class="pct '+cls+'">'+loss.toFixed(2)+'%</span> '+verdict;
+}
+
+// cache first paint (offline shell)
+try{
+  var c=JSON.parse(localStorage.getItem('fxcache')||'null');
+  if(c&&c.rates){rates=c.rates;dataTime=c.time;sourceLabel=c.source+'（缓存）';}
+}catch(e){}
+buildRows(); buildPicker(); render(); refresh();
+['spendAmt','paidAmt'].forEach(function(id){$(id).addEventListener('input',renderLoss);});
+['spendCur','paidCur'].forEach(function(id){
+  $(id).addEventListener('change',function(){
+    renderLoss();
+    ensureRates([$('spendCur').value,$('paidCur').value]).then(renderLoss);
+  });
+});
+$('refresh').addEventListener('click',refresh);
+function buildSettings(){
+  var html='';
+  SOURCES.forEach(function(x){
+    var on=(srcChoice===x.id);
+    html+='<div class="srcopt'+(on?' sel':'')+'" data-src="'+x.id+'">'
+      +'<div class="cur"><span class="code" style="font-size:16px">'+x.n+'</span>'
+      +'<div class="name">'+x.d+'</div></div>'
+      +'<div class="check">'+(on?'✓':'')+'</div></div>';
+  });
+  $('setList').innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll('.srcopt'),function(el){
+    el.addEventListener('click',function(){
+      srcChoice=el.getAttribute('data-src');
+      try{localStorage.setItem('fxsource',srcChoice);}catch(e){}
+      buildSettings(); refresh();
+    });
+  });
+}
+$('gearBtn').addEventListener('click',function(){buildSettings();$('setOverlay').className='open';});
+$('setDoneBtn').addEventListener('click',function(){$('setOverlay').className='';});
+$('setOverlay').addEventListener('click',function(e){if(e.target===$('setOverlay'))$('setOverlay').className='';});
+$('addBtn').addEventListener('click',function(){buildPicker();$('overlay').className='open';});
+$('doneBtn').addEventListener('click',function(){$('overlay').className='';});
+$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').className='';});
+
+// ---- history chart ----
+var histDays=30, histTarget=null, histLoading=false;
+try{histTarget=localStorage.getItem('fxhisttarget');}catch(e){}
+function histPickTarget(){
+  if(!histTarget||histTarget===base||!BYCODE[histTarget])
+    histTarget=(base!=='HUF')?'HUF':'EUR';
+  return histTarget;
+}
+function buildHistSelect(){
+  var t=histPickTarget();
+  var SHORT={HUF:'福林',SGD:'新元',PHP:'比索',MYR:'林吉特',AED:'迪拉姆',TRY:'里拉',PLN:'兹罗提',CZK:'克朗',RON:'列伊',BGN:'列弗',RSD:'第纳尔',UAH:'格里夫纳',BRL:'雷亚尔',MXN:'比索',ZAR:'兰特',SEK:'瑞典克朗',NOK:'挪威克朗',DKK:'丹麦克朗',ILS:'谢克尔',SAR:'里亚尔',QAR:'里亚尔',KWD:'第纳尔',IDR:'印尼盾',INR:'卢比',VND:'越南盾',KRW:'韩元',THB:'泰铢'};
+  $('histTarget').innerHTML=ALL.filter(function(x){return x.c!==base;}).map(function(x){
+    return '<option value="'+x.c+'"'+(x.c===t?' selected':'')+'>'+x.f+' '+(SHORT[x.c]||x.n)+' · '+x.c+'</option>';}).join('');
+}
+function isoDate(d){return d.toISOString().slice(0,10);}
+function histFromFrankfurter(days){
+  var end=new Date(), start=new Date(Date.now()-days*864e5);
+  var url='https://api.frankfurter.dev/v1/'+isoDate(start)+'..'+isoDate(end)
+    +'?base='+base+'&symbols='+histTarget;
+  return getJSON(url).then(function(d){
+    if(!d||!d.rates)throw new Error('frankfurter hist');
+    var pts=Object.keys(d.rates).sort().map(function(k){
+      return {t:Date.parse(k+'T00:00:00Z'),v:d.rates[k][histTarget]};})
+      .filter(function(p){return p.v>0;});
+    if(pts.length<2)throw new Error('frankfurter few');
+    return {pts:pts,src:'历史数据来自欧洲央行参考汇率，今日数值使用实时行情。'};
+  });
+}
+function histFromCurrencyApi(days){
+  var N=days<=7?7:(days<=30?15:20), jobs=[];
+  for(var i=0;i<N;i++){
+    (function(i){
+      var d=new Date(Date.now()-Math.round(days*(N-1-i)/(N-1))*864e5);
+      var ds=isoDate(d);
+      jobs.push(getJSON('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+ds+'/v1/currencies/usd.json')
+        .then(function(j){
+          var u=j&&j.usd; if(!u)return null;
+          var rb=base==='USD'?1:parseFloat(u[base.toLowerCase()]);
+          var rt=histTarget==='USD'?1:parseFloat(u[histTarget.toLowerCase()]);
+          if(rb>0&&rt>0)return {t:Date.parse(ds+'T00:00:00Z'),v:rt/rb};
+          return null;
+        }).catch(function(){return null;}));
+    })(i);
+  }
+  return Promise.all(jobs).then(function(pts){
+    pts=pts.filter(function(p){return p&&p.v>0;}).sort(function(a,b){return a.t-b.t;});
+    if(pts.length<2)throw new Error('currencyapi hist few');
+    return {pts:pts,src:'历史数据来自 Currency-API 每日快照，今日数值使用实时行情。'};
+  });
+}
+function drawHist(pts){
+  var live=convert(1,base,histTarget);
+  var now=Date.now();
+  if(isFinite(live)&&live>0){
+    if(now-pts[pts.length-1].t>12*3600*1000)pts=pts.concat([{t:now,v:live}]);
+    else pts=pts.slice(0,-1).concat([{t:pts[pts.length-1].t,v:live}]);
+  }
+  var cur=pts[pts.length-1].v, first=pts[0].v;
+  var pct=(cur/first-1)*100;
+  $('histRate').textContent=fmt(cur);
+  var pe=$('histPct');
+  pe.textContent=(pct>=0?'+':'')+pct.toFixed(2)+'%';
+  pe.className=pct>=0?'up':'down';
+  var W=640,H=380,pad=14;
+  var vs=pts.map(function(p){return p.v;});
+  var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+  if(mx===mn){mx*=1.001;mn*=0.999;}
+  var span=mx-mn; mn-=span*0.08; mx+=span*0.08;
+  var X=function(i){return pad+i*(W-2*pad)/(pts.length-1);};
+  var Y=function(v){return H-24-(v-mn)/(mx-mn)*(H-48);};
+  var line=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1);}).join(' ');
+  var area=line+' L'+X(pts.length-1).toFixed(1)+' '+H+' L'+X(0).toFixed(1)+' '+H+' Z';
+  var grids=[0.33,0.66].map(function(f){
+    var y=(H*f).toFixed(1);
+    return '<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#e5e9f0" stroke-width="1.5"/>';}).join('');
+  $('histBody').innerHTML='<svg id="histChart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'
+    +'<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="#0a6cff" stop-opacity=".28"/>'
+    +'<stop offset="1" stop-color="#0a6cff" stop-opacity="0"/></linearGradient></defs>'
+    +grids+'<path d="'+area+'" fill="url(#hg)"/>'
+    +'<path d="'+line+'" fill="none" stroke="#0a6cff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'
+    +'<circle cx="'+X(pts.length-1)+'" cy="'+Y(cur)+'" r="9" fill="#fff" stroke="#0a6cff" stroke-width="4"/></svg>';
+  var fd=function(t){var d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日';};
+  $('histStart').textContent=fd(pts[0].t);
+  $('histEnd').textContent=fd(pts[pts.length-1].t);
+}
+function loadHist(){
+  window.__histBase=base;
+  var t=histPickTarget(); if(!t)return;
+  buildHistSelect();
+  $('histPair').textContent=base+' / '+t;
+  $('histSub').textContent='1 '+base+' 可兑换 '+t;
+  if(histLoading)return; histLoading=true;
+  var myBase=base,myTarget=t,myDays=histDays;
+  ensureRates([t]).catch(function(){}).then(function(){
+    return histFromFrankfurter(histDays).catch(function(){return histFromCurrencyApi(histDays);});
+  })
+  .then(function(out){
+    histLoading=false;
+    if(myBase!==base||myTarget!==histTarget||myDays!==histDays){loadHist();return;}
+    $('histFoot').textContent=out.src;
+    drawHist(out.pts);
+  }).catch(function(){
+    histLoading=false;
+    $('histBody').innerHTML='<div id="histMsg">走势数据加载失败，下拉刷新或稍后再试。</div>';
+  });
+}
+$('histTarget').addEventListener('change',function(){
+  histTarget=this.value;
+  try{localStorage.setItem('fxhisttarget',histTarget);}catch(e){}
+  loadHist();
+});
+Array.prototype.forEach.call(document.querySelectorAll('#histSeg button'),function(b){
+  b.addEventListener('click',function(){
+    histDays=parseInt(b.getAttribute('data-days'),10);
+    Array.prototype.forEach.call(document.querySelectorAll('#histSeg button'),function(x){
+      x.className=(x===b?'on':'');});
+    loadHist();
+  });
+});
+loadHist();
+
+setInterval(function(){if(!document.hidden)refresh();},10000);
+setInterval(renderMeta,1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
+</script></body></html>
