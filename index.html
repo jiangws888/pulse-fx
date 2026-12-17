@@ -7,6 +7,38 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="PULSE FX">
 <meta name="theme-color" content="#f3f5f9">
+<script>
+// Auto-update: iOS home-screen apps cache this page hard. On open (and when
+// brought back to foreground) fetch a fresh copy, compare versions, and jump
+// to the new one once if it changed — no more delete-and-re-add the icon.
+// Bump PULSE_VERSION on every publish.
+var PULSE_VERSION="2026-12-17-cache1";
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;
+  var lastCheck=0;
+  function check(){
+    var now=Date.now();
+    if(now-lastCheck<60000)return;
+    lastCheck=now;
+    fetch(location.pathname+"?pulsecheck="+now,{cache:"no-store"})
+      .then(function(r){return r.ok?r.text():"";})
+      .then(function(t){
+        var m=t.match(/PULSE_VERSION="([^"]+)"/);
+        if(!m||m[1]===PULSE_VERSION)return;
+        try{
+          if(sessionStorage.getItem("pulseReloadFor")===m[1])return;
+          sessionStorage.setItem("pulseReloadFor",m[1]);
+        }catch(e){}
+        location.replace(location.pathname+"?v="+encodeURIComponent(m[1]));
+      })
+      .catch(function(){});
+  }
+  check();
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible")check();
+  });
+})();
+</script>
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
@@ -44,7 +76,7 @@ h1 .fx{color:#ff3b30}
 .flag{width:43px;height:33px;flex:none;border-radius:8px;background:#f3f5f9;
  display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1;
  overflow:hidden;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
-.flag svg{width:100%;height:100%;display:block}
+.flag svg,.flag img{width:100%;height:100%;display:block;object-fit:cover}
 .cur{width:76px;flex:none;min-width:0}
 .code{font-size:19px;font-weight:750;letter-spacing:.4px;line-height:1.15}
 .name{font-size:11.5px;color:#8a93a3;margin-top:1px;white-space:nowrap}
@@ -263,25 +295,31 @@ h1 .fx{color:#ff3b30}
 
 <script>
 var ALL=[
- {c:'HUF',n:'匈牙利福林',s:'Ft',f:'🇭🇺'},{c:'EUR',n:'欧元',s:'€',f:'🇪🇺'},{c:'USD',n:'美元',s:'$',f:'🇺🇸'},
- {c:'GBP',n:'英镑',s:'£',f:'🇬🇧'},{c:'CNY',n:'人民币',s:'¥',f:'🇨🇳'},
- {c:'SGD',n:'新加坡元',s:'S$',f:'🇸🇬'},{c:'PHP',n:'菲律宾比索',s:'₱',f:'🇵🇭'},
- {c:'JPY',n:'日元',s:'¥',f:'🇯🇵'},{c:'HKD',n:'港币',s:'HK$',f:'🇭🇰'},{c:'TWD',n:'台币',s:'NT$',f:''},
- {c:'AUD',n:'澳元',s:'A$',f:'🇦🇺'},{c:'CAD',n:'加元',s:'C$',f:'🇨🇦'},{c:'CHF',n:'瑞郎',s:'CHF',f:'🇨🇭'},
- {c:'NZD',n:'纽元',s:'NZ$',f:'🇳🇿'},{c:'KRW',n:'韩元',s:'₩',f:'🇰🇷'},{c:'THB',n:'泰铢',s:'฿',f:'🇹🇭'},
- {c:'VND',n:'越南盾',s:'₫',f:'🇻🇳'},{c:'MYR',n:'马来西亚林吉特',s:'RM',f:'🇲🇾'},{c:'IDR',n:'印尼盾',s:'Rp',f:'🇮🇩'},
- {c:'INR',n:'印度卢比',s:'₹',f:'🇮🇳'},{c:'AED',n:'阿联酋迪拉姆',s:'د.إ',f:'🇦🇪'},{c:'TRY',n:'土耳其里拉',s:'₺',f:'🇹🇷'},
- {c:'PLN',n:'波兰兹罗提',s:'zł',f:'🇵🇱'},{c:'CZK',n:'捷克克朗',s:'Kč',f:'🇨🇿'},{c:'RON',n:'罗马尼亚列伊',s:'lei',f:'🇷🇴'},
- {c:'BGN',n:'保加利亚列弗',s:'лв',f:'🇧🇬'},{c:'RSD',n:'塞尔维亚第纳尔',s:'дин',f:'🇷🇸'},{c:'UAH',n:'乌克兰格里夫纳',s:'₴',f:'🇺🇦'},
- {c:'RUB',n:'卢布',s:'₽',f:'🇷🇺'},{c:'BRL',n:'巴西雷亚尔',s:'R$',f:'🇧🇷'},{c:'MXN',n:'墨西哥比索',s:'MX$',f:'🇲🇽'},
- {c:'ZAR',n:'南非兰特',s:'R',f:'🇿🇦'},{c:'SEK',n:'瑞典克朗',s:'kr',f:'🇸🇪'},{c:'NOK',n:'挪威克朗',s:'kr',f:'🇳🇴'},
- {c:'DKK',n:'丹麦克朗',s:'kr',f:'🇩🇰'},{c:'ILS',n:'以色列谢克尔',s:'₪',f:'🇮🇱'},{c:'SAR',n:'沙特里亚尔',s:'﷼',f:'🇸🇦'},
- {c:'QAR',n:'卡塔尔里亚尔',s:'﷼',f:'🇶🇦'},{c:'KWD',n:'科威特第纳尔',s:'د.ك',f:'🇰🇼'}];
+ {c:'HUF',n:'匈牙利福林',s:'Ft',f:'hu'},{c:'EUR',n:'欧元',s:'€',f:'eu'},{c:'USD',n:'美元',s:'$',f:'us'},
+ {c:'GBP',n:'英镑',s:'£',f:'gb'},{c:'CNY',n:'人民币',s:'¥',f:'cn'},
+ {c:'SGD',n:'新加坡元',s:'S$',f:'sg'},{c:'PHP',n:'菲律宾比索',s:'₱',f:'ph'},
+ {c:'JPY',n:'日元',s:'¥',f:'jp'},{c:'HKD',n:'港币',s:'HK$',f:'hk'},{c:'TWD',n:'台币',s:'NT$',f:''},
+ {c:'AUD',n:'澳元',s:'A$',f:'au'},{c:'CAD',n:'加元',s:'C$',f:'ca'},{c:'CHF',n:'瑞郎',s:'CHF',f:'ch'},
+ {c:'NZD',n:'纽元',s:'NZ$',f:'nz'},{c:'KRW',n:'韩元',s:'₩',f:'kr'},{c:'THB',n:'泰铢',s:'฿',f:'th'},
+ {c:'VND',n:'越南盾',s:'₫',f:'vn'},{c:'MYR',n:'马来西亚林吉特',s:'RM',f:'my'},{c:'IDR',n:'印尼盾',s:'Rp',f:'id'},
+ {c:'INR',n:'印度卢比',s:'₹',f:'in'},{c:'AED',n:'阿联酋迪拉姆',s:'د.إ',f:'ae'},{c:'TRY',n:'土耳其里拉',s:'₺',f:'tr'},
+ {c:'PLN',n:'波兰兹罗提',s:'zł',f:'pl'},{c:'CZK',n:'捷克克朗',s:'Kč',f:'cz'},{c:'RON',n:'罗马尼亚列伊',s:'lei',f:'ro'},
+ {c:'BGN',n:'保加利亚列弗',s:'лв',f:'bg'},{c:'RSD',n:'塞尔维亚第纳尔',s:'дин',f:'rs'},{c:'UAH',n:'乌克兰格里夫纳',s:'₴',f:'ua'},
+ {c:'RUB',n:'卢布',s:'₽',f:'ru'},{c:'BRL',n:'巴西雷亚尔',s:'R$',f:'br'},{c:'MXN',n:'墨西哥比索',s:'MX$',f:'mx'},
+ {c:'ZAR',n:'南非兰特',s:'R',f:'za'},{c:'SEK',n:'瑞典克朗',s:'kr',f:'se'},{c:'NOK',n:'挪威克朗',s:'kr',f:'no'},
+ {c:'DKK',n:'丹麦克朗',s:'kr',f:'dk'},{c:'ILS',n:'以色列谢克尔',s:'₪',f:'il'},{c:'SAR',n:'沙特里亚尔',s:'﷼',f:'sa'},
+ {c:'QAR',n:'卡塔尔里亚尔',s:'﷼',f:'qa'},{c:'KWD',n:'科威特第纳尔',s:'د.ك',f:'kw'}];
 var BYCODE={}; ALL.forEach(function(x){BYCODE[x.c]=x;});
 /* TWD: Chinese Taipei flag (plum-blossom emblem), no emoji exists */
 var TPE_FLAG='<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中华台北会旗"><rect width="60" height="40" fill="#fff"/><g fill="#fff" stroke-width="1.7"><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#c8102e"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#003da5" transform="rotate(72 30 16)"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#c8102e" transform="rotate(144 30 16)"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#003da5" transform="rotate(216 30 16)"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#c8102e" transform="rotate(288 30 16)"/></g><circle cx="30" cy="16" r="6.2" fill="#003da5"/><g stroke="#fff" stroke-width="1.1"><path d="M30 11v2M30 19v2M25 16h2M33 16h2M26.5 12.5l1.4 1.4M32.1 18.1l1.4 1.4M33.5 12.5l-1.4 1.4M27.9 18.1l-1.4 1.4"/></g><circle cx="30" cy="16" r="2.4" fill="#fff"/><g fill="none" stroke-width="1.3"><circle cx="21" cy="32" r="3.4" stroke="#0085c7"/><circle cx="30" cy="32" r="3.4" stroke="#000"/><circle cx="39" cy="32" r="3.4" stroke="#df0024"/><circle cx="25.5" cy="34.6" r="3.4" stroke="#f4c300"/><circle cx="34.5" cy="34.6" r="3.4" stroke="#009f3d"/></g></svg>';
-function flagHtml(x){return x.c==='TWD'?TPE_FLAG:x.f;}
-function flagText(x){return x.c==='TWD'?'':x.f+' ';}
+/* Real flag images (flagcdn): Windows Chrome has no flag emoji, shows letter pairs.
+   x.f is the ISO country code; TWD keeps the embedded Chinese Taipei SVG. */
+function flagHtml(x){
+  if(x.c==='TWD')return TPE_FLAG;
+  return '<img src="https://flagcdn.com/w80/'+x.f+'.png" srcset="https://flagcdn.com/w160/'+x.f+'.png 2x" alt="'+x.c+'" loading="lazy" draggable="false">';
+}
+/* Native <select> cannot show images; text only, no emoji letters on Windows. */
+function flagText(x){return '';}
 
 var DEFAULT_SEL=['HUF','EUR','USD','GBP','CNY','SGD','PHP'];
 var sel=DEFAULT_SEL.slice();
