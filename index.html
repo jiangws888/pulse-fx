@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-17-font1";
+var PULSE_VERSION="2026-12-17-font2";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -597,19 +597,26 @@ function buildPicker(){
 }
 function render(keepFocus){
   if(!rates){renderMeta();return;}
+  // Uniform amount font size: tier by the LONGEST visible amount so all
+  // rows match (no per-row shrink); base row distinguished by color/weight.
+  var entries=[], maxLen=0;
   CURS().forEach(function(x){
     var row=$('row-'+x.c), inp=$('amt-'+x.c);
     if(!row||!inp)return;
     row.className='row'+(x.c===base?' base':'');
     var val=convert(baseAmt,base,x.c);
-    if(!(keepFocus&&document.activeElement===inp)){
-      var v=fmt(val);
-      inp.value=v;
-      var big=window.innerWidth>=900;
-      inp.style.fontSize=(v.length>12?'21px':(v.length>9?(big?'27px':'25px'):(v.length>7?(big?'30px':'28px'):(big?'34px':'31px'))));
-    }
-    $('rate-'+x.c).textContent=isFinite(val)
-      ?('1 '+base+' = '+fmt(convert(1,base,x.c))+' '+x.c):'暂无数据';
+    var editing=keepFocus&&document.activeElement===inp;
+    var v=editing?inp.value:fmt(val);
+    if(!editing)inp.value=v;
+    if(v.length>maxLen)maxLen=v.length;
+    entries.push({x:x,inp:inp,val:val});
+  });
+  var big=window.innerWidth>=900;
+  var fs=(maxLen>12?'21px':(maxLen>9?(big?'27px':'25px'):(maxLen>7?(big?'30px':'28px'):(big?'34px':'31px'))));
+  entries.forEach(function(e){
+    e.inp.style.fontSize=fs;
+    $('rate-'+e.x.c).textContent=isFinite(e.val)
+      ?('1 '+base+' = '+fmt(convert(1,base,e.x.c))+' '+e.x.c):'暂无数据';
   });
   renderMeta(); renderLoss();
   if(window.__histBase!==undefined&&window.__histBase!==base)loadHist();
