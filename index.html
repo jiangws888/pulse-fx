@@ -128,6 +128,8 @@ h1 .fx{color:#ff3b30}
 .srcopt .name{white-space:normal;line-height:1.45}
 .srcopt.sel .check{background:#0a6cff;border-color:#0a6cff}
 .note{font-size:12px;color:#a6adba;margin:2px 6px 0;line-height:1.75}
+/* desktop-only filler suggestions (hidden on mobile/iOS) */
+.filler{display:none}
 
 /* ---- history chart card ---- */
 #histTarget{font-size:13px;font-weight:600;color:#111827;background:#f2f4f8;border:0;border-radius:12px;padding:9px 8px;font-family:inherit;outline:0;max-width:54%;flex:none;letter-spacing:-.2px}
@@ -148,7 +150,7 @@ h1 .fx{color:#ff3b30}
 @media (min-width:900px){
   body{max-width:1100px;margin:0 auto;padding:34px 28px 44px;
     display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
-    column-gap:20px;align-items:start}
+    column-gap:20px;align-items:stretch}
   header{grid-column:1/-1;margin:0 4px 18px}
   .appicon{width:54px;height:54px;border-radius:16px}
   .appicon .fx{font-size:19px}
@@ -159,9 +161,19 @@ h1 .fx{color:#ff3b30}
   .card{padding:22px 22px 14px;margin-bottom:20px}
   .cardtitle{font-size:28px}
   .eyebrow{font-size:13px}
-  /* left: currency card (sticky while right column scrolls) */
+  /* left: currency card stretched to match right column (history + calculator) */
   body>section.card:nth-of-type(1){grid-column:1;grid-row:2/span 2;
-    position:sticky;top:24px}
+    align-self:stretch;display:flex;flex-direction:column}
+  #rows{flex:1 1 auto;display:flex;flex-direction:column}
+  #rows .row{flex:1 1 auto;min-height:64px}
+  /* greyed extra-currency suggestions fill short lists; + adds for real */
+  #rows .filler{display:flex;opacity:.55;cursor:default}
+  #rows .filler:hover{background:transparent}
+  .filler .flag{filter:grayscale(.6)}
+  .filler .addpill{margin-left:auto;flex:none;border:1px solid #d5dbe4;background:#f6f8fb;
+    color:#0a6cff;font-size:14px;font-weight:700;border-radius:999px;
+    padding:7px 16px;font-family:inherit;cursor:pointer}
+  .filler .addpill:hover{background:#e3edff;border-color:#0a6cff}
   /* right: history, then calculator */
   body>section.card:nth-of-type(2){grid-column:2;grid-row:2}
   body>section.card:nth-of-type(3){grid-column:2;grid-row:3}
@@ -439,7 +451,31 @@ function buildRows(){
       +'<div class="arrows"><button data-move="-1" data-cur="'+x.c+'" class="'+(i===0?'off':'')+'" aria-label="上移">↑</button>'
       +'<button data-move="1" data-cur="'+x.c+'" class="'+(i===list.length-1?'off':'')+'" aria-label="下移">↓</button></div></div>';
   });
+  // Desktop-only filler: suggest extra currencies (greyed) so a short
+  // selection fills the stretched card. Hidden on mobile via CSS;
+  // nothing is added to the saved selection unless + is clicked.
+  var SUGGEST=['JPY','HKD','TWD','AUD','CAD','CHF','NZD','KRW','THB','PLN','CZK','RON','SEK','DKK','INR','AED'];
+  var fillN=Math.max(0,10-list.length);
+  SUGGEST.forEach(function(c){
+    if(fillN<=0||sel.indexOf(c)>=0)return;
+    var x=BYCODE[c]; if(!x)return;
+    fillN--;
+    html+='<div class="row filler">'
+      +'<div class="flag">'+x.f+'</div>'
+      +'<div class="cur"><span class="code">'+x.c+'</span>'
+      +'<div class="name">'+x.n+'</div></div>'
+      +'<button class="addpill" data-add="'+x.c+'" aria-label="添加 '+x.c+'">+ 添加</button></div>';
+  });
   $('rows').innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll('.filler .addpill'),function(btn){
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var c=btn.getAttribute('data-add');
+      if(sel.indexOf(c)>=0)return;
+      sel.push(c);
+      saveSel(); buildPicker(); buildRows(); render(); refresh();
+    });
+  });
   list.forEach(function(x){
     var row=$('row-'+x.c), inp=$('amt-'+x.c);
     // Single tap: set base=100 instantly, NO keyboard.
