@@ -44,6 +44,7 @@ h1 .fx{color:#ff3b30}
 .flag{width:43px;height:33px;flex:none;border-radius:8px;background:#f3f5f9;
  display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1;
  overflow:hidden;box-shadow:inset 0 0 0 1px rgba(16,24,40,.06)}
+.flag svg{width:100%;height:100%;display:block}
 .cur{width:76px;flex:none;min-width:0}
 .code{font-size:19px;font-weight:750;letter-spacing:.4px;line-height:1.15}
 .name{font-size:11.5px;color:#8a93a3;margin-top:1px;white-space:nowrap}
@@ -243,9 +244,9 @@ h1 .fx{color:#ff3b30}
     <div class="hint">≤0.6%<br>算好卡</div>
   </div>
   <label>消费金额</label>
-  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="如 10000"><select id="spendCur"></select></div>
+  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="10000"><select id="spendCur"></select></div>
   <label>卡实际扣款</label>
-  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="如 27.50"><select id="paidCur"></select></div>
+  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="27.50"><select id="paidCur"></select></div>
   <div id="lossOut">填入实际扣款，算这张卡的汇损。</div>
 </section>
 <div id="overlay"><div id="sheet">
@@ -265,7 +266,7 @@ var ALL=[
  {c:'HUF',n:'匈牙利福林',s:'Ft',f:'🇭🇺'},{c:'EUR',n:'欧元',s:'€',f:'🇪🇺'},{c:'USD',n:'美元',s:'$',f:'🇺🇸'},
  {c:'GBP',n:'英镑',s:'£',f:'🇬🇧'},{c:'CNY',n:'人民币',s:'¥',f:'🇨🇳'},
  {c:'SGD',n:'新加坡元',s:'S$',f:'🇸🇬'},{c:'PHP',n:'菲律宾比索',s:'₱',f:'🇵🇭'},
- {c:'JPY',n:'日元',s:'¥',f:'🇯🇵'},{c:'HKD',n:'港币',s:'HK$',f:'🇭🇰'},{c:'TWD',n:'台币',s:'NT$',f:'🇹🇼'},
+ {c:'JPY',n:'日元',s:'¥',f:'🇯🇵'},{c:'HKD',n:'港币',s:'HK$',f:'🇭🇰'},{c:'TWD',n:'台币',s:'NT$',f:''},
  {c:'AUD',n:'澳元',s:'A$',f:'🇦🇺'},{c:'CAD',n:'加元',s:'C$',f:'🇨🇦'},{c:'CHF',n:'瑞郎',s:'CHF',f:'🇨🇭'},
  {c:'NZD',n:'纽元',s:'NZ$',f:'🇳🇿'},{c:'KRW',n:'韩元',s:'₩',f:'🇰🇷'},{c:'THB',n:'泰铢',s:'฿',f:'🇹🇭'},
  {c:'VND',n:'越南盾',s:'₫',f:'🇻🇳'},{c:'MYR',n:'马来西亚林吉特',s:'RM',f:'🇲🇾'},{c:'IDR',n:'印尼盾',s:'Rp',f:'🇮🇩'},
@@ -277,6 +278,11 @@ var ALL=[
  {c:'DKK',n:'丹麦克朗',s:'kr',f:'🇩🇰'},{c:'ILS',n:'以色列谢克尔',s:'₪',f:'🇮🇱'},{c:'SAR',n:'沙特里亚尔',s:'﷼',f:'🇸🇦'},
  {c:'QAR',n:'卡塔尔里亚尔',s:'﷼',f:'🇶🇦'},{c:'KWD',n:'科威特第纳尔',s:'د.ك',f:'🇰🇼'}];
 var BYCODE={}; ALL.forEach(function(x){BYCODE[x.c]=x;});
+/* TWD: Chinese Taipei flag (plum-blossom emblem), no emoji exists */
+var TPE_FLAG='<svg viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中华台北会旗"><rect width="60" height="40" fill="#fff"/><g fill="#fff" stroke-width="1.7"><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#c8102e"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#003da5" transform="rotate(72 30 16)"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#c8102e" transform="rotate(144 30 16)"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#003da5" transform="rotate(216 30 16)"/><ellipse cx="30" cy="7.5" rx="6" ry="7" stroke="#c8102e" transform="rotate(288 30 16)"/></g><circle cx="30" cy="16" r="6.2" fill="#003da5"/><g stroke="#fff" stroke-width="1.1"><path d="M30 11v2M30 19v2M25 16h2M33 16h2M26.5 12.5l1.4 1.4M32.1 18.1l1.4 1.4M33.5 12.5l-1.4 1.4M27.9 18.1l-1.4 1.4"/></g><circle cx="30" cy="16" r="2.4" fill="#fff"/><g fill="none" stroke-width="1.3"><circle cx="21" cy="32" r="3.4" stroke="#0085c7"/><circle cx="30" cy="32" r="3.4" stroke="#000"/><circle cx="39" cy="32" r="3.4" stroke="#df0024"/><circle cx="25.5" cy="34.6" r="3.4" stroke="#f4c300"/><circle cx="34.5" cy="34.6" r="3.4" stroke="#009f3d"/></g></svg>';
+function flagHtml(x){return x.c==='TWD'?TPE_FLAG:x.f;}
+function flagText(x){return x.c==='TWD'?'':x.f+' ';}
+
 var DEFAULT_SEL=['HUF','EUR','USD','GBP','CNY','SGD','PHP'];
 var sel=DEFAULT_SEL.slice();
 try{
@@ -443,7 +449,7 @@ function buildRows(){
   var list=CURS(), html='';
   list.forEach(function(x,i){
     html+='<div class="row" id="row-'+x.c+'" data-cur="'+x.c+'">'
-      +'<div class="flag">'+x.f+'</div>'
+      +'<div class="flag">'+flagHtml(x)+'</div>'
       +'<div class="cur"><span class="code">'+x.c+'</span><span class="badge">基准</span>'
       +'<div class="name">'+x.n+'</div></div>'
       +'<div class="amt"><input id="amt-'+x.c+'" inputmode="decimal" autocomplete="off" readonly>'
@@ -461,7 +467,7 @@ function buildRows(){
     var x=BYCODE[c]; if(!x)return;
     fillN--;
     html+='<div class="row filler">'
-      +'<div class="flag">'+x.f+'</div>'
+      +'<div class="flag">'+flagHtml(x)+'</div>'
       +'<div class="cur"><span class="code">'+x.c+'</span>'
       +'<div class="name">'+x.n+'</div></div>'
       +'<button class="addpill" data-add="'+x.c+'" aria-label="添加 '+x.c+'">+ 添加</button></div>';
@@ -517,7 +523,7 @@ function buildRows(){
     });
   });
   var prevSpend=$('spendCur').value, prevPaid=$('paidCur').value;
-  var opts=ALL.map(function(x){return '<option value="'+x.c+'">'+x.f+' '+x.c+'</option>';}).join('');
+  var opts=ALL.map(function(x){return '<option value="'+x.c+'">'+flagText(x)+x.c+'</option>';}).join('');
   $('spendCur').innerHTML=opts; $('paidCur').innerHTML=opts;
   $('spendCur').value=(BYCODE[prevSpend]?prevSpend:'HUF');
   $('paidCur').value=(BYCODE[prevPaid]?prevPaid:'EUR');
@@ -527,7 +533,7 @@ function buildPicker(){
   ALL.forEach(function(x){
     var on=sel.indexOf(x.c)>=0;
     html+='<div class="pick'+(on?' sel':'')+'" data-cur="'+x.c+'">'
-      +'<div class="flag">'+x.f+'</div>'
+      +'<div class="flag">'+flagHtml(x)+'</div>'
       +'<div class="cur"><span class="code">'+x.c+'</span><div class="name">'+x.n+'</div></div>'
       +'<div class="check">'+(on?'✓':'')+'</div></div>';
   });
@@ -653,7 +659,7 @@ function buildHistSelect(){
   var t=histPickTarget();
   var SHORT={HUF:'福林',SGD:'新元',PHP:'比索',MYR:'林吉特',AED:'迪拉姆',TRY:'里拉',PLN:'兹罗提',CZK:'克朗',RON:'列伊',BGN:'列弗',RSD:'第纳尔',UAH:'格里夫纳',BRL:'雷亚尔',MXN:'比索',ZAR:'兰特',SEK:'瑞典克朗',NOK:'挪威克朗',DKK:'丹麦克朗',ILS:'谢克尔',SAR:'里亚尔',QAR:'里亚尔',KWD:'第纳尔',IDR:'印尼盾',INR:'卢比',VND:'越南盾',KRW:'韩元',THB:'泰铢'};
   $('histTarget').innerHTML=ALL.filter(function(x){return x.c!==base;}).map(function(x){
-    return '<option value="'+x.c+'"'+(x.c===t?' selected':'')+'>'+x.f+' '+(SHORT[x.c]||x.n)+' · '+x.c+'</option>';}).join('');
+    return '<option value="'+x.c+'"'+(x.c===t?' selected':'')+'>'+flagText(x)+(SHORT[x.c]||x.n)+' · '+x.c+'</option>';}).join('');
 }
 function isoDate(d){return d.toISOString().slice(0,10);}
 function histFromFrankfurter(days){
