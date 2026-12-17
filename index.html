@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-17-cache1";
+var PULSE_VERSION="2026-12-17-font1";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -43,7 +43,10 @@ var PULSE_VERSION="2026-12-17-cache1";
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;color:#111827;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;
+body{margin:0;color:#111827;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+ text-rendering:optimizeLegibility;font-variant-numeric:tabular-nums;
  background:linear-gradient(180deg,#f3f5f9 0%,#e9edf3 100%);min-height:100vh;
  /* v6: system handles status bar (opt-out edge-to-edge); modest breathing room only */
  padding:calc(12px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
@@ -85,9 +88,10 @@ h1 .fx{color:#ff3b30}
 .row.base .badge{display:inline-block}
 .amt{flex:1;text-align:right;min-width:0}
 .amt input{width:100%;border:0;outline:0;background:transparent;text-align:right;
- font-size:31px;font-weight:400;line-height:1.1;color:#111827;padding:0;letter-spacing:-.8px;
- font-variant-numeric:tabular-nums;font-family:inherit}
-.row.base .amt input{color:#0a6cff;font-weight:550}
+ font-size:31px;font-weight:450;line-height:1.1;color:#111827;padding:0;letter-spacing:-.4px;
+ font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;font-family:inherit;
+ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.row.base .amt input{color:#0a6cff;font-weight:600}
 .rate{font-size:10.5px;color:#b0b7c3;margin-top:1px;font-variant-numeric:tabular-nums}
 /* ---- card footer: status dot + source/time + circular refresh ---- */
 .cardfoot{display:flex;align-items:center;gap:8px;padding:10px 2px 2px;
@@ -216,6 +220,7 @@ h1 .fx{color:#ff3b30}
   .row.base:hover{background:#e3edff}
   .flag{width:48px;height:37px;font-size:30px}
   .code{font-size:20px}
+  .amt input{font-size:34px}
   .name{font-size:12.5px}
   .rate{font-size:11.5px}
   .arrows button{font-size:15px;padding:4px 6px;cursor:pointer}
@@ -600,7 +605,8 @@ function render(keepFocus){
     if(!(keepFocus&&document.activeElement===inp)){
       var v=fmt(val);
       inp.value=v;
-      inp.style.fontSize=(v.length>12?'20px':(v.length>9?'25px':(v.length>7?'28px':'31px')));
+      var big=window.innerWidth>=900;
+      inp.style.fontSize=(v.length>12?'21px':(v.length>9?(big?'27px':'25px'):(v.length>7?(big?'30px':'28px'):(big?'34px':'31px'))));
     }
     $('rate-'+x.c).textContent=isFinite(val)
       ?('1 '+base+' = '+fmt(convert(1,base,x.c))+' '+x.c):'暂无数据';
