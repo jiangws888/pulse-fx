@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-18-calc7";
+var PULSE_VERSION="2026-12-18-calc8";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -111,12 +111,12 @@ h1 .fx{color:#ff3b30}
 .calc label{display:block;font-size:12px;font-weight:700;color:#8a93a3;letter-spacing:1.5px;margin:14px 0 7px}
 .calc label:first-of-type{margin-top:10px}
 .calc .line{display:flex;gap:9px}
-.calc input,.calc select{font-weight:600;color:#111827;background:#f6f8fb;
+.calc input,.calc .curbtn{font-weight:600;color:#111827;background:#f6f8fb;
  border:1px solid #e7ebf1;border-radius:14px;font-family:inherit;outline:0}
 /* v13: amount input gets the width; currency dropdown is flag+code only */
 .calc input{flex:1.6;min-width:0;font-size:20px;padding:12px 14px;
  text-align:right;font-variant-numeric:tabular-nums}
-.calc select{flex:0 0 112px;min-width:0;font-size:16px;padding:12px 8px}
+.calc .curbtn{flex:0 0 112px;min-width:0;font-size:16px;padding:12px 10px}
 #lossOut{font-size:15px;font-weight:600;margin-top:20px;line-height:1.65;color:#4b5565;
  border-top:1px solid #eef0f4;padding-top:16px}
 #lossOut .pct{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}
@@ -240,14 +240,32 @@ h1 .fx{color:#ff3b30}
   #histTarget{font-size:14px;padding:10px}
   .seg button{padding:8px 18px}
   .calc input{font-size:22px;padding:14px 16px}
-  .calc select{flex-basis:128px;font-size:17px;padding:14px 10px}
+  .calc .curbtn{flex-basis:128px;font-size:17px;padding:14px 12px}
   #lossOut{font-size:16px}
   /* sheets become centered modals on desktop */
-  #sheet,#setSheet{left:50%;right:auto;top:50%;bottom:auto;
+  #sheet,#setSheet,#curSheet{left:50%;right:auto;top:50%;bottom:auto;
     width:min(560px,calc(100vw - 64px));max-height:85vh;
     border-radius:26px;transform:translate(-50%,-50%);
     padding:22px 22px 20px;box-shadow:0 24px 60px rgba(16,24,40,.25)}
 }
+
+/* custom currency panel: fixed order, always opens at top (native select
+   auto-scrolls to the selected item, which JIANG does not want) */
+.curbtn{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;text-align:left}
+.curbtn .chev{color:#8a93a3;font-size:12px;flex:none}
+.curbtn:active{background:#eef2f8}
+#curOverlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:70}
+#curOverlay.open{display:block}
+#curSheet{position:absolute;left:0;right:0;bottom:0;max-height:82vh;background:#fff;
+ border-radius:26px 26px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));
+ display:flex;flex-direction:column}
+#curCloseBtn{border:0;background:#0a6cff;color:#fff;font-size:15px;font-weight:700;
+ border-radius:999px;padding:8px 20px}
+#curList{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#curList .pick{min-height:56px}
+#curList .pick.sel{background:#edf3ff;border-radius:12px}
+#curList .pick.dis{opacity:.4;cursor:default}
+#curList .pick .disnote{font-size:11.5px;color:#8a93a3;flex:none}
 </style></head><body>
 <header>
   <div class="appicon"><span class="dot"></span><span class="fx">F<i>X</i></span></div>
@@ -271,7 +289,7 @@ h1 .fx{color:#ff3b30}
 <section class="card">
   <div class="cardhead">
     <div><div class="eyebrow">历史走势</div><div class="cardtitle" id="histPair">EUR / HUF</div></div>
-    <select id="histTarget" aria-label="走势目标货币"></select>
+    <button type="button" class="curbtn" id="histTarget" aria-label="走势目标货币" aria-haspopup="listbox"></button>
   </div>
   <div class="histbig"><div id="histRate">—</div><div id="histPct"></div></div>
   <div class="histsub" id="histSub"></div>
@@ -289,9 +307,9 @@ h1 .fx{color:#ff3b30}
     <div class="hint">≤0.6%<br>算好卡</div>
   </div>
   <label>消费金额</label>
-  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="100"><select id="spendCur"></select></div>
+  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="100"><button type="button" class="curbtn" id="spendCur" aria-label="消费货币" aria-haspopup="listbox"></button></div>
   <label>卡实际扣款</label>
-  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="36614"><select id="paidCur"></select></div>
+  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="36614"><button type="button" class="curbtn" id="paidCur" aria-label="扣款货币" aria-haspopup="listbox"></button></div>
   <div id="lossOut">填入实际扣款，算这张卡的汇损。</div>
 </section>
 <div id="overlay"><div id="sheet">
@@ -303,6 +321,11 @@ h1 .fx{color:#ff3b30}
   <div class="sheethead"><div class="sheettitle">设置</div><button id="setDoneBtn" style="border:0;background:#0a6cff;color:#fff;font-size:15px;font-weight:700;border-radius:999px;padding:8px 20px">完成</button></div>
   <div class="sheethint">数据源（选择会自动保存，切换立即刷新；所选源失败会自动切换并如实标注）</div>
   <div id="setList"></div>
+</div></div>
+<div id="curOverlay"><div id="curSheet">
+  <div class="sheethead"><div class="sheettitle" id="curTitle">选择货币</div><button id="curCloseBtn">关闭</button></div>
+  <div class="sheethint">列表顺序固定，选哪个都不会置顶</div>
+  <div id="curList"></div>
 </div></div>
 <div class="note">点任意一行：那行自动变 100 并作为基准，其余联动，不弹输入法；双击任意一行才弹出输入法改金额。点右上角 + 选择/移除货币，行右侧 ↑↓ 调整顺序，选择会自动保存。每 10 秒自动刷新。点右上角 ⚙ 可在设置里选择数据源：自动（推荐，Coinbase 近实时）、Coinbase、FloatRates（约 30 分钟）、ExchangeRate-API / Frankfurter（欧洲央行）/ Currency-API（均为每日更新）。页面会如实标注实际来源和数据时间；数据超过 30 分钟未更新，状态点和时间会变红提醒。</div>
 
@@ -331,8 +354,54 @@ function flagHtml(x){
   if(x.c==='TWD')return TPE_FLAG;
   return '<img src="https://flagcdn.com/w80/'+x.f+'.png" srcset="https://flagcdn.com/w160/'+x.f+'.png 2x" alt="'+x.c+'" loading="lazy" draggable="false">';
 }
-/* Native <select> cannot show images; text only, no emoji letters on Windows. */
-function flagText(x){return '';}
+/* (native selects replaced by custom panel below) */
+/* ---- custom currency dropdowns (history + calculator) ----
+   Fixed canonical ALL order; panel always opens scrolled to the top,
+   selected item only highlighted in its own slot, never pinned first. */
+var CUR_SHORT={HUF:'福林',SGD:'新元',PHP:'比索',MYR:'林吉特',AED:'迪拉姆',TRY:'里拉',PLN:'兹罗提',CZK:'克朗',RON:'列伊',BGN:'列弗',RSD:'第纳尔',UAH:'格里夫纳',BRL:'雷亚尔',MXN:'比索',ZAR:'兰特',SEK:'瑞典克朗',NOK:'挪威克朗',DKK:'丹麦克朗',ILS:'谢克尔',SAR:'里亚尔',QAR:'里亚尔',KWD:'第纳尔',IDR:'印尼盾',INR:'卢比',VND:'越南盾',KRW:'韩元',THB:'泰铢'};
+function setCurBtn(id,code){
+  var el=$(id); if(!el||!BYCODE[code])return;
+  el.value=code;
+  var label=(id==='histTarget')?((CUR_SHORT[code]||BYCODE[code].n)+' \u00b7 '+code):code;
+  el.innerHTML='<span>'+label+'</span><span class="chev">\u25be</span>';
+}
+var curPanelKind=null;
+function closeCurPanel(){$('curOverlay').className='';curPanelKind=null;}
+function openCurPanel(kind){
+  curPanelKind=kind;
+  var selected=(kind==='histTarget')?(histTarget||histPickTarget()):$(kind).value;
+  $('curTitle').textContent=(kind==='histTarget'?'走势货币':(kind==='spendCur'?'消费货币':'扣款货币'));
+  var html='';
+  ALL.forEach(function(x){
+    var on=(x.c===selected);
+    var dis=(kind==='histTarget'&&x.c===base);
+    html+='<div class="pick'+(on?' sel':'')+(dis?' dis':'')+'" data-cur="'+x.c+'">'
+      +'<div class="flag">'+flagHtml(x)+'</div>'
+      +'<div class="cur"><span class="code">'+x.c+'</span><div class="name">'+x.n+'</div></div>'
+      +(dis?'<span class="disnote">基准</span>':'')
+      +'<div class="check">'+(on?'\u2713':'')+'</div></div>';
+  });
+  var list=$('curList');
+  list.innerHTML=html;
+  Array.prototype.forEach.call(list.querySelectorAll('.pick'),function(el){
+    el.addEventListener('click',function(){
+      var c=el.getAttribute('data-cur');
+      if(kind==='histTarget'){
+        if(c===base)return; // base stays in place, disabled
+        histTarget=c; histTargetSaved=c;
+        try{localStorage.setItem('fxhisttarget',c);}catch(e){}
+        closeCurPanel(); loadHist();
+      }else{
+        setCurBtn(kind,c);
+        closeCurPanel(); onCalcCurChange(kind);
+      }
+    });
+  });
+  $('curOverlay').className='open';
+  list.scrollTop=0; // always from the top: HUF first, whatever is selected
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){list.scrollTop=0;});
+}
+
 
 var DEFAULT_SEL=['HUF','EUR','USD','GBP','CNY','SGD','PHP'];
 var sel=DEFAULT_SEL.slice();
@@ -580,11 +649,9 @@ function buildRows(){
       if(savedCalc&&BYCODE[savedCalc.spend]&&BYCODE[savedCalc.paid]){
         prevSpend=savedCalc.spend; prevPaid=savedCalc.paid;}}catch(e){}
   }
-  // Calculator dropdowns: same fixed ALL order, all 39, never reordered.
-  var opts=ALL.map(function(x){return '<option value="'+x.c+'">'+flagText(x)+x.c+'</option>';}).join('');
-  $('spendCur').innerHTML=opts; $('paidCur').innerHTML=opts;
-  $('spendCur').value=(BYCODE[prevSpend]?prevSpend:'EUR');
-  $('paidCur').value=(BYCODE[prevPaid]?prevPaid:'HUF');
+  // Calculator currency buttons; panel list is fixed ALL order, all 39.
+  setCurBtn('spendCur',BYCODE[prevSpend]?prevSpend:'EUR');
+  setCurBtn('paidCur',BYCODE[prevPaid]?prevPaid:'HUF');
 }
 function buildPicker(){
   var html='';
@@ -712,7 +779,7 @@ function onCalcCurChange(id){
   var selEl=$(id), otherEl=$(otherId);
   var oldCur=calcPrev[id]||selEl.value, newCur=selEl.value;
   if(newCur===otherEl.value && oldCur!==newCur){
-    otherEl.value=oldCur;
+    setCurBtn(otherId,oldCur);
     calcPrev[otherId]=oldCur;
   }
   calcPrev[id]=newCur;
@@ -722,8 +789,11 @@ function onCalcCurChange(id){
   ensureRates([$('spendCur').value,$('paidCur').value]).then(renderLoss);
 }
 ['spendCur','paidCur'].forEach(function(id){
-  $(id).addEventListener('change',function(){onCalcCurChange(id);});
+  $(id).addEventListener('click',function(){openCurPanel(id);});
 });
+$('curCloseBtn').addEventListener('click',closeCurPanel);
+$('curOverlay').addEventListener('click',function(e){if(e.target===$('curOverlay'))closeCurPanel();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCurPanel();});
 $('refresh').addEventListener('click',refresh);
 function buildSettings(){
   var html='';
@@ -763,13 +833,9 @@ function histPickTarget(){
   return histTarget;
 }
 function buildHistSelect(){
-  var t=histPickTarget();
-  var SHORT={HUF:'福林',SGD:'新元',PHP:'比索',MYR:'林吉特',AED:'迪拉姆',TRY:'里拉',PLN:'兹罗提',CZK:'克朗',RON:'列伊',BGN:'列弗',RSD:'第纳尔',UAH:'格里夫纳',BRL:'雷亚尔',MXN:'比索',ZAR:'兰特',SEK:'瑞典克朗',NOK:'挪威克朗',DKK:'丹麦克朗',ILS:'谢克尔',SAR:'里亚尔',QAR:'里亚尔',KWD:'第纳尔',IDR:'印尼盾',INR:'卢比',VND:'越南盾',KRW:'韩元',THB:'泰铢'};
-  // Fixed canonical order (ALL) for every currency dropdown: never reorder
-  // by selected/base/main-card order, and keep the base currency in its slot
-  // (disabled) instead of filtering it out, so no currency ever shifts position.
-  $('histTarget').innerHTML=ALL.map(function(x){
-    return '<option value="'+x.c+'"'+(x.c===t?' selected':'')+(x.c===base?' disabled':'')+'>'+flagText(x)+(SHORT[x.c]||x.n)+' · '+x.c+'</option>';}).join('');
+  // Button label only; the panel list itself is fixed ALL order and the
+  // base currency stays in its slot (disabled), so nothing shifts position.
+  setCurBtn('histTarget',histPickTarget());
 }
 function isoDate(d){return d.toISOString().slice(0,10);}
 function histFromFrankfurter(days){
@@ -901,11 +967,7 @@ function loadHist(){
     $('histBody').innerHTML='<div id="histMsg">走势数据加载失败，下拉刷新或稍后再试。</div>';
   });
 }
-$('histTarget').addEventListener('change',function(){
-  histTarget=this.value; histTargetSaved=this.value;
-  try{localStorage.setItem('fxhisttarget',histTarget);}catch(e){}
-  loadHist();
-});
+$('histTarget').addEventListener('click',function(){openCurPanel('histTarget');});
 Array.prototype.forEach.call(document.querySelectorAll('#histSeg button'),function(b){
   b.addEventListener('click',function(){
     histDays=parseInt(b.getAttribute('data-days'),10);
