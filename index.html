@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-18-calc8";
+var PULSE_VERSION="2026-12-18-yahoo1";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -327,7 +327,7 @@ h1 .fx{color:#ff3b30}
   <div class="sheethint">列表顺序固定，选哪个都不会置顶</div>
   <div id="curList"></div>
 </div></div>
-<div class="note">点任意一行：那行自动变 100 并作为基准，其余联动，不弹输入法；双击任意一行才弹出输入法改金额。点右上角 + 选择/移除货币，行右侧 ↑↓ 调整顺序，选择会自动保存。每 10 秒自动刷新。点右上角 ⚙ 可在设置里选择数据源：自动（推荐，Coinbase 近实时）、Coinbase、FloatRates（约 30 分钟）、ExchangeRate-API / Frankfurter（欧洲央行）/ Currency-API（均为每日更新）。页面会如实标注实际来源和数据时间；数据超过 30 分钟未更新，状态点和时间会变红提醒。</div>
+<div class="note">点任意一行：那行自动变 100 并作为基准，其余联动，不弹输入法；双击任意一行才弹出输入法改金额。点右上角 + 选择/移除货币，行右侧 ↑↓ 调整顺序，选择会自动保存。每 10 秒自动刷新。点右上角 ⚙ 可在设置里选择数据源：安卓 App 内自动（推荐）走 Yahoo 实时行情，网页 / iOS 自动走 Coinbase 近实时；也可手动选 Coinbase、FloatRates（约 30 分钟）、ExchangeRate-API / Frankfurter（欧洲央行）/ Currency-API（均为每日更新）。页面会如实标注实际来源和数据时间；数据超过 30 分钟未更新，状态点和时间会变红提醒。</div>
 
 <script>
 var ALL=[
@@ -418,7 +418,19 @@ var rates=null;           // per 1 USD (selected currencies)
 var extra={USD:1};        // per 1 USD, on-demand rates for non-selected currencies (history/calculator)
 var base=(sel.indexOf('EUR')>=0?'EUR':sel[0]), baseAmt=100;
 var dataTime=0, sourceLabel='', fetching=false, lastErr='', notice='';
-var SOURCES=[
+// Yahoo has no CORS, so it only works inside the Android app, where the
+// native shell fetches it through AndroidBridge. Plain web / iOS keeps the
+// Coinbase chain. Settings list follows the same split.
+var HAS_BRIDGE=!!(window.AndroidBridge&&AndroidBridge.fetch);
+var SOURCES=HAS_BRIDGE?[
+ {id:'auto',n:'自动（推荐）',d:'Yahoo 实时 → Yahoo 日内 → Coinbase → 每日源，失败自动切换'},
+ {id:'yahoochart',n:'Yahoo 实时行情',d:'实测福林延迟约 0–30 秒，最快'},
+ {id:'yahoo',n:'Yahoo Finance 日内行情',d:'延迟通常约 1 分钟'},
+ {id:'coinbase',n:'Coinbase',d:'近实时，无数据时间戳，显示获取时间'},
+ {id:'floatrates',n:'FloatRates',d:'实测约 30 分钟延迟，单请求全币种'},
+ {id:'erapi',n:'ExchangeRate-API',d:'每日更新'},
+ {id:'frankfurter',n:'Frankfurter（欧洲央行 ECB）',d:'每日更新，部分币种需备用补齐'},
+ {id:'currencyapi',n:'Currency-API（开源）',d:'每日更新，币种最全'}]:[
  {id:'auto',n:'自动（推荐）',d:'Coinbase 近实时 → FloatRates → 每日源，失败自动切换'},
  {id:'coinbase',n:'Coinbase',d:'近实时，无数据时间戳，显示获取时间'},
  {id:'floatrates',n:'FloatRates',d:'实测约 30 分钟延迟，单请求全币种'},
@@ -430,13 +442,84 @@ try{var sc=localStorage.getItem('fxsource');
   if(sc&&SOURCES.some(function(x){return x.id===sc;}))srcChoice=sc;}catch(e){}
 var $=function(id){return document.getElementById(id)};
 
-// ---- web fetch (CORS-friendly sources only) ----
+// ---- fetch: native bridge inside the Android app (no CORS, Yahoo OK),
+// plain fetch() on web / iOS (CORS-friendly sources only) ----
+var cbSeq=0, cbs={};
+window.__nativeCb=function(id,ok,text){var f=cbs[id];delete cbs[id];if(f)f(ok,text);};
 function getText(url){
+  if(HAS_BRIDGE){
+    return new Promise(function(resolve,reject){
+      var id='cb'+(++cbSeq);
+      var timer=setTimeout(function(){delete cbs[id];reject(new Error('native fetch timeout'));},15000);
+      cbs[id]=function(ok,text){clearTimeout(timer);ok?resolve(text):reject(new Error(text||'network'));};
+      try{AndroidBridge.fetch(url,id);}catch(e){clearTimeout(timer);delete cbs[id];reject(e);}
+    });
+  }
   return fetch(url).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();});
 }
 function getJSON(url){return getText(url).then(function(t){return JSON.parse(t);});}
 
 // ---- sources, fastest first ----
+// ---- Yahoo sources (Android app only, via native bridge) ----
+function yahooChunk(codes){
+  var syms=codes.map(function(c){return 'USD'+c+'=X';}).join(',');
+  var url='https://query1.finance.yahoo.com/v7/finance/spark?symbols='+encodeURIComponent(syms)+'&range=1d&interval=1m';
+  return getJSON(url).then(function(d){
+    var res=d&&d.spark&&d.spark.result; if(!res)throw new Error('yahoo shape');
+    var r={}, tMin=Infinity;
+    res.forEach(function(item){
+      var m=item.response&&item.response[0]&&item.response[0].meta; if(!m)return;
+      if(m.currency&&m.regularMarketPrice>0){r[m.currency]=m.regularMarketPrice;
+        if(m.regularMarketTime)tMin=Math.min(tMin,m.regularMarketTime*1000);}
+    });
+    return {rates:r,time:tMin};
+  });
+}
+function fromYahoo(){
+  var codes=sel.filter(function(c){return c!=='USD';});
+  var chunks=[];
+  for(var i=0;i<codes.length;i+=10)chunks.push(codes.slice(i,i+10));
+  if(!chunks.length)chunks=[[]];
+  return Promise.all(chunks.map(function(ch){
+    return ch.length?yahooChunk(ch).catch(function(){return {rates:{},time:Infinity};})
+                     :Promise.resolve({rates:{},time:Infinity});
+  })).then(function(parts){
+    var r={USD:1}, tMin=Infinity;
+    parts.forEach(function(pt){
+      for(var k in pt.rates)r[k]=pt.rates[k];
+      tMin=Math.min(tMin,pt.time);
+    });
+    var got=sel.filter(function(c){return r[c]>0;}).length;
+    if(got<2||!(r[base]>0))throw new Error('yahoo too few');
+    return supplement({rates:r,time:(tMin===Infinity?Date.now():tMin),source:'Yahoo Finance 日内行情'});
+  });
+}
+function fromYahooChart(){
+  var codes=sel.filter(function(c){return c!=='USD';});
+  var batches=[];
+  for(var i=0;i<codes.length;i+=8)batches.push(codes.slice(i,i+8));
+  var r={USD:1}, times=[];
+  var seq=Promise.resolve();
+  batches.forEach(function(batch){
+    seq=seq.then(function(){
+      return Promise.all(batch.map(function(c){
+        var url='https://query1.finance.yahoo.com/v8/finance/chart/USD'+c+'=X?interval=1m&range=1d';
+        return getJSON(url).then(function(d){
+          var m=d&&d.chart&&d.chart.result&&d.chart.result[0]&&d.chart.result[0].meta;
+          if(m&&m.regularMarketPrice>0){r[c]=m.regularMarketPrice;
+            if(m.regularMarketTime)times.push(m.regularMarketTime*1000);}
+        }).catch(function(){});
+      }));
+    });
+  });
+  return seq.then(function(){
+    var got=sel.filter(function(c){return r[c]>0;}).length;
+    if(got<2||!(r[base]>0))throw new Error('yahoo chart too few');
+    times.sort(function(a,b){return a-b;});
+    var t=times.length?times[Math.floor(times.length/2)]:Date.now();
+    return supplement({rates:r,time:t,source:'Yahoo 实时行情'});
+  });
+}
 function supplement(out){
   var missing=sel.filter(function(c){return !(out.rates[c]>0);});
   if(!missing.length)return Promise.resolve(out);
@@ -505,11 +588,15 @@ function fromFloatRates(){
   });
 }
 function fetchBySource(id){
+  if(id==='yahoochart'&&HAS_BRIDGE)return fromYahooChart();
+  if(id==='yahoo'&&HAS_BRIDGE)return fromYahoo();
   if(id==='floatrates')return fromFloatRates();
   if(id==='coinbase')return fromCoinbase();
   if(id==='erapi')return fromErApi();
   if(id==='frankfurter')return fromFrankfurter();
   if(id==='currencyapi')return fromCurrencyApi();
+  if(HAS_BRIDGE)return fromYahooChart().catch(function(){return fromYahoo();})
+    .catch(function(){return fromCoinbase();}).catch(function(){return fromErApi();});
   return fromCoinbase().catch(function(){return fromFloatRates();}).catch(function(){return fromErApi();});
 }
 function refresh(){
@@ -548,7 +635,17 @@ function ensureRates(codes){
   return Promise.resolve().then(function(){
     var still=missing.filter(function(c){return !(rateOf(c)>0);});
     if(!still.length)return;
-    return getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD')
+    var yahooStep=HAS_BRIDGE?Promise.all(still.map(function(c){
+        return getJSON('https://query1.finance.yahoo.com/v8/finance/chart/USD'+c+'=X?interval=1m&range=1d')
+          .then(function(d){
+            var m=d&&d.chart&&d.chart.result&&d.chart.result[0]&&d.chart.result[0].meta;
+            if(m&&m.regularMarketPrice>0)extra[c]=m.regularMarketPrice;
+          }).catch(function(){});
+      })):Promise.resolve();
+    return yahooStep.then(function(){
+      still=missing.filter(function(c){return !(rateOf(c)>0);});
+      if(!still.length)return;
+      return getJSON('https://api.coinbase.com/v2/exchange-rates?currency=USD')
       .then(function(d){var src=d&&d.data&&d.data.rates;if(src)still.forEach(function(c){var v=parseFloat(src[c]);if(v>0)extra[c]=v;});})
       .catch(function(){})
       .then(function(){
@@ -558,6 +655,7 @@ function ensureRates(codes){
           .then(function(d){if(d&&d.rates)still2.forEach(function(c){if(d.rates[c]>0)extra[c]=d.rates[c];});})
           .catch(function(){});
       });
+    });
   });
 }
 var lastTapCur=null,lastTapTime=0;
@@ -851,6 +949,20 @@ function histFromFrankfurter(days){
     return {pts:pts,src:'历史数据来自欧洲央行参考汇率，今日数值使用实时行情。'};
   });
 }
+function histFromYahoo(days){
+  var range=days<=7?'5d':(days<=30?'1mo':(days<=90?'3mo':'1y'));
+  var url='https://query1.finance.yahoo.com/v8/finance/chart/'+base+histTarget+'=X?range='+range+'&interval=1d';
+  return getJSON(url).then(function(d){
+    var r=d&&d.chart&&d.chart.result&&d.chart.result[0];
+    if(!r||!r.timestamp)throw new Error('yahoo hist');
+    var closes=r.indicators&&r.indicators.quote&&r.indicators.quote[0]&&r.indicators.quote[0].close;
+    if(!closes)throw new Error('yahoo hist closes');
+    var pts=r.timestamp.map(function(t,i){return {t:t*1000,v:closes[i]};})
+      .filter(function(p){return p.v>0;});
+    if(pts.length<2)throw new Error('yahoo few');
+    return {pts:pts,src:'历史数据来自 Yahoo Finance 日线，今日数值使用实时行情。'};
+  });
+}
 function histFromCurrencyApi(days){
   var N=days<=7?7:(days<=30?15:20), jobs=[];
   for(var i=0;i<N;i++){
@@ -955,7 +1067,10 @@ function loadHist(){
   if(histLoading)return; histLoading=true;
   var myBase=base,myTarget=t,myDays=histDays;
   ensureRates([t]).catch(function(){}).then(function(){
-    return histFromFrankfurter(histDays).catch(function(){return histFromCurrencyApi(histDays);});
+    return histFromFrankfurter(histDays).catch(function(){
+      return HAS_BRIDGE?histFromYahoo(histDays).catch(function(){return histFromCurrencyApi(histDays);})
+                       :histFromCurrencyApi(histDays);
+    });
   })
   .then(function(out){
     histLoading=false;
