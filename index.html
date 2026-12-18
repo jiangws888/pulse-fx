@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-18-yahoo1";
+var PULSE_VERSION="2026-12-18-scroll1";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -132,6 +132,11 @@ h1 .fx{color:#ff3b30}
  padding:3px 4px;border-radius:6px}
 .arrows button:active{background:#eef2f8;color:#0a6cff}
 .arrows button.off{opacity:.25}
+/* sheet open: underlying page locked (JS adds .sheet-open, preserves scrollY) */
+body.sheet-open{overflow:hidden;overscroll-behavior:none}
+#overlay,#setOverlay,#curOverlay{overscroll-behavior:contain;touch-action:none}
+#sheet,#setSheet,#curSheet{overscroll-behavior:contain}
+#pickList,#setList,#curList{overscroll-behavior:contain;touch-action:pan-y}
 /* picker sheet */
 #overlay{display:none;position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:50}
 #overlay.open{display:block}
@@ -365,8 +370,35 @@ function setCurBtn(id,code){
   var label=(id==='histTarget')?((CUR_SHORT[code]||BYCODE[code].n)+' \u00b7 '+code):code;
   el.innerHTML='<span>'+label+'</span><span class="chev">\u25be</span>';
 }
+/* Lock body scroll while any sheet/panel is open so swiping past the
+   top/bottom of its list cannot scroll the page underneath. */
+var sheetLockY=0;
+function anySheetOpen(){
+  return ['overlay','setOverlay','curOverlay'].some(function(id){
+    return $(id).className==='open';});
+}
+function lockBodyScroll(){
+  if(document.body.className.indexOf('sheet-open')>=0)return;
+  sheetLockY=window.scrollY||window.pageYOffset||0;
+  var r=document.body.getBoundingClientRect();
+  document.body.style.top=(-sheetLockY)+'px';
+  document.body.style.left=r.left+'px';document.body.style.right='auto';
+  document.body.style.position='fixed';document.body.style.width=r.width+'px';
+  document.body.className+=(document.body.className?' ':'')+'sheet-open';
+}
+function unlockBodyScroll(){
+  if(anySheetOpen())return;
+  if(document.body.className.indexOf('sheet-open')<0)return;
+  document.body.className=document.body.className.replace(/\s*sheet-open/g,'');
+  document.body.style.position='';document.body.style.top='';
+  document.body.style.left='';document.body.style.right='';
+  document.body.style.width='';
+  window.scrollTo(0,sheetLockY);
+}
+function openSheet(id){lockBodyScroll();$(id).className='open';}
+function closeSheet(id){$(id).className='';unlockBodyScroll();}
 var curPanelKind=null;
-function closeCurPanel(){$('curOverlay').className='';curPanelKind=null;}
+function closeCurPanel(){closeSheet('curOverlay');curPanelKind=null;}
 function openCurPanel(kind){
   curPanelKind=kind;
   var selected=(kind==='histTarget')?(histTarget||histPickTarget()):$(kind).value;
@@ -397,7 +429,7 @@ function openCurPanel(kind){
       }
     });
   });
-  $('curOverlay').className='open';
+  openSheet('curOverlay');
   list.scrollTop=0; // always from the top: HUF first, whatever is selected
   if(window.requestAnimationFrame)requestAnimationFrame(function(){list.scrollTop=0;});
 }
@@ -891,7 +923,7 @@ function onCalcCurChange(id){
 });
 $('curCloseBtn').addEventListener('click',closeCurPanel);
 $('curOverlay').addEventListener('click',function(e){if(e.target===$('curOverlay'))closeCurPanel();});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCurPanel();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeCurPanel();closeSheet('setOverlay');closeSheet('overlay');}});
 $('refresh').addEventListener('click',refresh);
 function buildSettings(){
   var html='';
@@ -911,12 +943,12 @@ function buildSettings(){
     });
   });
 }
-$('gearBtn').addEventListener('click',function(){buildSettings();$('setOverlay').className='open';});
-$('setDoneBtn').addEventListener('click',function(){$('setOverlay').className='';});
-$('setOverlay').addEventListener('click',function(e){if(e.target===$('setOverlay'))$('setOverlay').className='';});
-$('addBtn').addEventListener('click',function(){buildPicker();$('overlay').className='open';});
-$('doneBtn').addEventListener('click',function(){$('overlay').className='';});
-$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').className='';});
+$('gearBtn').addEventListener('click',function(){buildSettings();openSheet('setOverlay');});
+$('setDoneBtn').addEventListener('click',function(){closeSheet('setOverlay');});
+$('setOverlay').addEventListener('click',function(e){if(e.target===$('setOverlay'))closeSheet('setOverlay');});
+$('addBtn').addEventListener('click',function(){buildPicker();openSheet('overlay');});
+$('doneBtn').addEventListener('click',function(){closeSheet('overlay');});
+$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))closeSheet('overlay');});
 
 // ---- history chart ----
 var histDays=30, histTarget=null, histTargetSaved=null, histLoading=false;
