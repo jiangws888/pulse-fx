@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-17-calc5";
+var PULSE_VERSION="2026-12-18-calc6";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -289,9 +289,9 @@ h1 .fx{color:#ff3b30}
     <div class="hint">≤0.6%<br>算好卡</div>
   </div>
   <label>消费金额</label>
-  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="10000"><select id="spendCur"></select></div>
+  <div class="line"><input id="spendAmt" inputmode="decimal" placeholder="100"><select id="spendCur"></select></div>
   <label>卡实际扣款</label>
-  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="27.50"><select id="paidCur"></select></div>
+  <div class="line"><input id="paidAmt" inputmode="decimal" placeholder="36614"><select id="paidCur"></select></div>
   <div id="lossOut">填入实际扣款，算这张卡的汇损。</div>
 </section>
 <div id="overlay"><div id="sheet">
@@ -574,10 +574,16 @@ function buildRows(){
     });
   });
   var prevSpend=$('spendCur').value, prevPaid=$('paidCur').value;
+  if(!BYCODE[prevSpend]||!BYCODE[prevPaid]){
+    // first build: restore last calculator pair; default EUR spend / HUF paid
+    try{var savedCalc=JSON.parse(localStorage.getItem('fxcalcpair')||'null');
+      if(savedCalc&&BYCODE[savedCalc.spend]&&BYCODE[savedCalc.paid]){
+        prevSpend=savedCalc.spend; prevPaid=savedCalc.paid;}}catch(e){}
+  }
   var opts=ALL.map(function(x){return '<option value="'+x.c+'">'+flagText(x)+x.c+'</option>';}).join('');
   $('spendCur').innerHTML=opts; $('paidCur').innerHTML=opts;
-  $('spendCur').value=(BYCODE[prevSpend]?prevSpend:'HUF');
-  $('paidCur').value=(BYCODE[prevPaid]?prevPaid:'EUR');
+  $('spendCur').value=(BYCODE[prevSpend]?prevSpend:'EUR');
+  $('paidCur').value=(BYCODE[prevPaid]?prevPaid:'HUF');
 }
 function buildPicker(){
   var html='';
@@ -709,6 +715,8 @@ function onCalcCurChange(id){
     calcPrev[otherId]=oldCur;
   }
   calcPrev[id]=newCur;
+  try{localStorage.setItem('fxcalcpair',JSON.stringify(
+    {spend:$('spendCur').value,paid:$('paidCur').value}));}catch(e){}
   renderLoss();
   ensureRates([$('spendCur').value,$('paidCur').value]).then(renderLoss);
 }
@@ -742,10 +750,14 @@ $('doneBtn').addEventListener('click',function(){$('overlay').className='';});
 $('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))$('overlay').className='';});
 
 // ---- history chart ----
-var histDays=30, histTarget=null, histLoading=false;
-try{histTarget=localStorage.getItem('fxhisttarget');}catch(e){}
+var histDays=30, histTarget=null, histTargetSaved=null, histLoading=false;
+try{histTargetSaved=localStorage.getItem('fxhisttarget');}catch(e){}
 function histPickTarget(){
-  if(!histTarget||histTarget===base||!BYCODE[histTarget])
+  // restore saved target; if it equals current base, use a fallback for now
+  // without overwriting the saved choice, so it returns when base changes
+  if(histTargetSaved&&histTargetSaved!==base&&BYCODE[histTargetSaved])
+    histTarget=histTargetSaved;
+  else
     histTarget=(base!=='HUF')?'HUF':'EUR';
   return histTarget;
 }
@@ -886,7 +898,7 @@ function loadHist(){
   });
 }
 $('histTarget').addEventListener('change',function(){
-  histTarget=this.value;
+  histTarget=this.value; histTargetSaved=this.value;
   try{localStorage.setItem('fxhisttarget',histTarget);}catch(e){}
   loadHist();
 });
