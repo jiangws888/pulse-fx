@@ -12,7 +12,7 @@
 // brought back to foreground) fetch a fresh copy, compare versions, and jump
 // to the new one once if it changed — no more delete-and-re-add the icon.
 // Bump PULSE_VERSION on every publish.
-var PULSE_VERSION="2026-12-18-calc6";
+var PULSE_VERSION="2026-12-18-calc7";
 (function(){
   if(!/^https?:$/.test(location.protocol))return;
   var lastCheck=0;
@@ -580,6 +580,7 @@ function buildRows(){
       if(savedCalc&&BYCODE[savedCalc.spend]&&BYCODE[savedCalc.paid]){
         prevSpend=savedCalc.spend; prevPaid=savedCalc.paid;}}catch(e){}
   }
+  // Calculator dropdowns: same fixed ALL order, all 39, never reordered.
   var opts=ALL.map(function(x){return '<option value="'+x.c+'">'+flagText(x)+x.c+'</option>';}).join('');
   $('spendCur').innerHTML=opts; $('paidCur').innerHTML=opts;
   $('spendCur').value=(BYCODE[prevSpend]?prevSpend:'EUR');
@@ -764,8 +765,11 @@ function histPickTarget(){
 function buildHistSelect(){
   var t=histPickTarget();
   var SHORT={HUF:'福林',SGD:'新元',PHP:'比索',MYR:'林吉特',AED:'迪拉姆',TRY:'里拉',PLN:'兹罗提',CZK:'克朗',RON:'列伊',BGN:'列弗',RSD:'第纳尔',UAH:'格里夫纳',BRL:'雷亚尔',MXN:'比索',ZAR:'兰特',SEK:'瑞典克朗',NOK:'挪威克朗',DKK:'丹麦克朗',ILS:'谢克尔',SAR:'里亚尔',QAR:'里亚尔',KWD:'第纳尔',IDR:'印尼盾',INR:'卢比',VND:'越南盾',KRW:'韩元',THB:'泰铢'};
-  $('histTarget').innerHTML=ALL.filter(function(x){return x.c!==base;}).map(function(x){
-    return '<option value="'+x.c+'"'+(x.c===t?' selected':'')+'>'+flagText(x)+(SHORT[x.c]||x.n)+' · '+x.c+'</option>';}).join('');
+  // Fixed canonical order (ALL) for every currency dropdown: never reorder
+  // by selected/base/main-card order, and keep the base currency in its slot
+  // (disabled) instead of filtering it out, so no currency ever shifts position.
+  $('histTarget').innerHTML=ALL.map(function(x){
+    return '<option value="'+x.c+'"'+(x.c===t?' selected':'')+(x.c===base?' disabled':'')+'>'+flagText(x)+(SHORT[x.c]||x.n)+' · '+x.c+'</option>';}).join('');
 }
 function isoDate(d){return d.toISOString().slice(0,10);}
 function histFromFrankfurter(days){
